@@ -16,7 +16,9 @@ Thank you for considering contributing to bcomp! Please follow these guidelines 
 
 ## Developing
 
-If working in some part of the proejct, and you complete something that has been unimplemented, please remove the compiler directive #[warn(dead_code)] associated with the code you just created.
+If working in some part of the proejct, and you complete something that has been unimplemented, please remove the compiler directive #[warn(dead_code)] associated with the code you just created. 
+
+Additionally, please be sure to add unit tests to all new parts of the code you have developed! If these are not added the PR will not be approved. If you are reviewing code please be sure to not approve code without sufficient unit test coverage.
 
 ## Running LLVM IR
 
