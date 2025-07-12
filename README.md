@@ -48,7 +48,10 @@ Compile to LLVM IR:
 
 ## Reference
 
-This project references [Lets make a Teeny Tiny compiler](https://austinhenley.com/blog/teenytinycompiler1.html)
+This project references:
+
+- [Lets make a Teeny Tiny compiler](https://austinhenley.com/blog/teenytinycompiler1.html)
+
 
 ## License
 
