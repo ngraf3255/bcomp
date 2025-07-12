@@ -15,6 +15,9 @@ jobs:
       - name: Pass linter
         run: |
           cargo clippy -- -Dwarnings
+      - name: Check formatting
+        run: |
+          cargo fmt --check
         
   build:
     needs: [lint]
