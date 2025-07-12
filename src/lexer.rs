@@ -4,8 +4,6 @@
 //! TODO: Fill out the rest of the required rust documentation like the examples and such
 
 // We'll need to estable some kind of token system
-use token::Token;
-
 pub mod token;
 
 
@@ -32,7 +30,7 @@ impl<'a> Lexer<'a> {
         unimplemented!();
     }
 
-    pub fn next_token(&mut self) -> Token {
+    pub fn next_token(&mut self) -> token::Token {
         unimplemented!();
     }
 }
