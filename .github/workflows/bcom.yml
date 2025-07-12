@@ -20,7 +20,7 @@ jobs:
     needs: [lint]
     runs-on: ubuntu-latest
     container:
-      image: rust:1.67-alpine
+      image: rust:1.88-alpine
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
