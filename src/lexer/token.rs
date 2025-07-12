@@ -1,8 +1,7 @@
 //! A mandatory part of the lexer
-//! 
+//!
 //! The tokens are just all the BASIC keywords
 //! I just copied this from online sources
-
 
 #[allow(dead_code)]
 #[derive(Debug, Clone, PartialEq)]

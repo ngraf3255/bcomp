@@ -1,11 +1,11 @@
 //! The emitter for turning the abstract syntax tree into LLVM IR
 
 // Temp used for the emitter placeholder
-use std::marker::PhantomData;
 use crate::parser;
+use std::marker::PhantomData;
 
 /// The emiter structure, including a lifetime.
-/// 
+///
 /// See lexer.rs about doing away with lifetimes like this
 #[allow(dead_code)]
 pub struct Emitter<'ctx> {
@@ -20,7 +20,6 @@ impl<'ctx> Emitter<'ctx> {
 
     // Entry point for emitting LLVM IR from the AST
     pub fn emit(&mut self, ast: &parser::AstNode) {
-        
         unimplemented!();
     }
 
@@ -38,6 +37,4 @@ impl<'ctx> Emitter<'ctx> {
     fn emit_expression(&mut self, expr: &parser::AstNode) {
         unimplemented!();
     }
-
-    
 }

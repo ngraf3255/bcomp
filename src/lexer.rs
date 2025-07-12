@@ -1,14 +1,13 @@
 //! The lexer will take the main source code and turn it into tokens
-//! 
+//!
 //! The lexer is the first module called at entry, and is the first thing to touch the code being modified
 //! TODO: Fill out the rest of the required rust documentation like the examples and such
 
 // We'll need to estable some kind of token system
 pub mod token;
 
-
 /// Lexer struct
-/// 
+///
 /// We need a lifetime for the input string.
 /// I wonder if it would be better to create a shared reference the main program is responsible for deleting
 /// Maybe with like RC<str> or something
