@@ -46,6 +46,13 @@ Compile to LLVM IR:
 ./bcomp hello.bas -o hello.ll
 ```
 
+## Reference
+
+This project references:
+
+- [Lets make a Teeny Tiny compiler](https://austinhenley.com/blog/teenytinycompiler1.html)
+
+
 ## License
 
 MIT License

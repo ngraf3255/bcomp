@@ -14,6 +14,12 @@ Thank you for considering contributing to bcomp! Please follow these guidelines 
 5. **Test your code** before submitting.
 6. **Follow the code style** used in the project.
 
+## Developing
+
+If working in some part of the proejct, and you complete something that has been unimplemented, please remove the compiler directive #[warn(dead_code)] associated with the code you just created. 
+
+Additionally, please be sure to add unit tests to all new parts of the code you have developed! If these are not added the PR will not be approved. If you are reviewing code please be sure to not approve code without sufficient unit test coverage.
+
 ## Running LLVM IR
 
 To work with LLVM IR, you need to have LLVM installed:
@@ -39,7 +45,7 @@ To work with LLVM IR, you need to have LLVM installed:
     ./example_binary                    # Run the executable
     ```
 
-For more details, refer to the [LLVM documentation](https://llvm.org/docs/CommandGuide/).
+For more details, refer to the [LLVM documentation](https://llvm.org/docs/CommandGuide/).`
 
 ## Reporting Issues
 
