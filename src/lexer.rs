@@ -32,6 +32,7 @@ impl<'a> Lexer<'a> {
         }
     }
 
+    /// Parses the tokens of the input into a vector of tokens
     fn parse_tokens(&self) -> Vec<token::Token> {
         let mut tokens = vec![];
 
@@ -43,8 +44,16 @@ impl<'a> Lexer<'a> {
         tokens
     }
 
-    fn read_char(&mut self) {
-        unimplemented!();
+    /// Reads the next token and incriments the current location
+    /// 
+    /// If used while the location is out of bounds, the function returns 0x00
+    fn read_char(&self) -> char {
+
+        if self.location.get() < self.size.get() {
+            self.input.chars().nth(self.location.get()).unwrap()
+        } else {
+            '\0'
+        }
     }
 
     // Read the next token
@@ -52,7 +61,9 @@ impl<'a> Lexer<'a> {
         unimplemented!();
     }
 
-    /// Take a look at the next character without removing it
+    /// Take a look at the next character without incrimenting the location
+    /// 
+    /// If used while the location is out of bounds, the function returns 0x00
     fn peek(&self) -> char {
         if self.location.get() < self.size.get() {
             self.input.chars().nth(self.location.get()).unwrap()
