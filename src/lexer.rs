@@ -25,7 +25,7 @@ pub struct Lexer<'a> {
 impl<'a> Lexer<'a> {
     pub fn new(input: &'a str) -> Self {
         Self {
-            input: input,
+            input,
             size: input.chars().count().into(),
             location: 0.into(),
             ch: '\0',
@@ -33,8 +33,7 @@ impl<'a> Lexer<'a> {
     }
 
     fn parse_tokens(&self) -> Vec<token::Token> {
-
-        let mut tokens = vec!();
+        let mut tokens = vec![];
 
         while self.location.get() < self.size.get() {
             let tok = self.next_token();
@@ -53,23 +52,21 @@ impl<'a> Lexer<'a> {
         unimplemented!();
     }
 
-    /// Take a look at the next character without removing it 
+    /// Take a look at the next character without removing it
     fn peek(&self) -> char {
-        if self.location.get() < self.size.get()  {
+        if self.location.get() < self.size.get() {
             self.input.chars().nth(self.location.get()).unwrap()
-        }else {
+        } else {
             '\0'
         }
     }
 }
 
 #[cfg(test)]
-mod test{
+mod test {
     use ntest::timeout;
 
     use crate::lexer::Lexer;
-
-
 
     #[test]
     #[timeout(100)]
