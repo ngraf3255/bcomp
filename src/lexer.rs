@@ -49,7 +49,9 @@ impl<'a> Lexer<'a> {
     /// If used while the location is out of bounds, the function returns 0x00
     fn read_char(&self) -> char {
         if self.location.get() < self.size.get() {
-            self.input.chars().nth(self.location.get()).unwrap()
+            let char = self.input.chars().nth(self.location.get()).unwrap();
+            self.location.set(self.location.get() + 1);
+            char // returns char
         } else {
             '\0'
         }
@@ -82,6 +84,30 @@ mod test {
     #[timeout(100)]
     fn test_peek() {
         let lex = Lexer::new("Alphabet");
+
         assert_eq!(lex.peek(), 'A');
+        assert_eq!(lex.peek(), 'A');
+        assert_eq!(lex.peek(), 'A');
+        assert_eq!(lex.read_char(), 'A');
+
+        assert_eq!(lex.peek(), 'l');
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_read_char() {
+        let lex = Lexer::new("Alphabet");
+
+        assert_eq!(lex.read_char(), 'A');
+        assert_eq!(lex.read_char(), 'l');
+        assert_eq!(lex.read_char(), 'p');
+        assert_eq!(lex.read_char(), 'h');
+        assert_eq!(lex.read_char(), 'a');
+        assert_eq!(lex.read_char(), 'b');
+        assert_eq!(lex.read_char(), 'e');
+        assert_eq!(lex.read_char(), 't');
+        assert_eq!(lex.read_char(), '\0');
+        assert_eq!(lex.read_char(), '\0');
+        assert_eq!(lex.read_char(), '\0');
     }
 }
