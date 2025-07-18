@@ -57,9 +57,77 @@ impl<'a> Lexer<'a> {
         }
     }
 
-    // Read the next token
+    /// Read the next token
+    /// 
+    /// Theres a lot missing here, so you should take a look at this one archer
     pub fn next_token(&self) -> token::Token {
-        unimplemented!();
+
+        // Skip whitespace
+        while self.peek().is_whitespace() {
+            self.read_char();
+        }
+
+        let ch = self.peek();
+
+        match ch {
+            // Example: single-character tokens
+            '+' => {
+                self.read_char();
+                token::Token::Plus
+            }
+            '-' => {
+                self.read_char();
+                token::Token::Minus
+            }
+            '*' => {
+                self.read_char();
+                token::Token::Asterisk
+            }
+            '/' => {
+                self.read_char();
+                token::Token::Slash
+            }
+            '(' => {
+                self.read_char();
+                token::Token::LParen
+            }
+            ')' => {
+                self.read_char();
+                token::Token::RParen
+            }
+            '\0' => token::Token::EOF,
+            _ => {
+                // Example: identifier or number
+                if ch.is_alphabetic() {
+                    let ident = self.read_identifier();
+                    token::Token::Identifier(ident)
+                } else if ch.is_numeric() {
+                    let num = self.read_number();
+                    token::Token::Integer(num) // For now we'll just support integers, Archer you should fix this
+                } else {
+                    self.read_char();
+                    token::Token::Invalid(ch)
+                }
+            }
+        }
+    }
+
+    /// Reads an identifier (e.g., variable/function name)
+    fn read_identifier(&self) -> String {
+        let mut ident = String::new();
+        while self.peek().is_alphanumeric() || self.peek() == '_' {
+            ident.push(self.read_char());
+        }
+        ident
+    }
+
+    /// Reads a number (integer only for now)
+    fn read_number(&self) -> i64 {
+        let mut num = String::new();
+        while self.peek().is_numeric() {
+            num.push(self.read_char());
+        }
+        num.parse().unwrap()
     }
 
     /// Take a look at the next character without incrimenting the location
