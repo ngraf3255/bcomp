@@ -58,10 +58,10 @@ impl<'a> Lexer<'a> {
     }
 
     /// Read the next token
-    /// 
-    /// Theres a lot missing here, so you should take a look at this one archer
+    ///
+    /// ARCHER: Theres a lot missing here, so you should take a look at this one
+    /// We're missing feature like keywords and line completions
     pub fn next_token(&self) -> token::Token {
-
         // Skip whitespace
         while self.peek().is_whitespace() {
             self.read_char();
@@ -95,7 +95,7 @@ impl<'a> Lexer<'a> {
                 self.read_char();
                 token::Token::RParen
             }
-            '\0' => token::Token::EOF,
+            '\0' => token::Token::Eof,
             _ => {
                 // Example: identifier or number
                 if ch.is_alphabetic() {
@@ -103,7 +103,7 @@ impl<'a> Lexer<'a> {
                     token::Token::Identifier(ident)
                 } else if ch.is_numeric() {
                     let num = self.read_number();
-                    token::Token::Integer(num) // For now we'll just support integers, Archer you should fix this
+                    token::Token::Integer(num) // ARCHER: For now we'll just support integers, you should fix this
                 } else {
                     self.read_char();
                     token::Token::Invalid(ch)
@@ -144,9 +144,8 @@ impl<'a> Lexer<'a> {
 
 #[cfg(test)]
 mod test {
+    use crate::lexer::{Lexer, token};
     use ntest::timeout;
-
-    use crate::lexer::Lexer;
 
     #[test]
     #[timeout(100)]
@@ -177,5 +176,36 @@ mod test {
         assert_eq!(lex.read_char(), '\0');
         assert_eq!(lex.read_char(), '\0');
         assert_eq!(lex.read_char(), '\0');
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_next_token() {
+        // ARCHER: We'll probably want to flesh out this testcase a lot more as we expand the tokens
+        // Even now theres a lot more we can add
+        let lex = Lexer::new("ALPHA + GAMMA");
+
+        assert_eq!(
+            lex.next_token(),
+            token::Token::Identifier("ALPHA".to_string())
+        );
+        assert_eq!(lex.next_token(), token::Token::Plus);
+        assert_eq!(
+            lex.next_token(),
+            token::Token::Identifier("GAMMA".to_string())
+        );
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_parse_tokens() {
+        let lex = Lexer::new("ALPHA + GAMMA");
+        let tokens = lex.parse_tokens();
+
+        // ARCHER: We should probably add some guards to make sure our indexing never fails here
+        // Not a big fan of just using constants like this
+        assert_eq!(tokens[0], token::Token::Identifier("ALPHA".to_string()));
+        assert_eq!(tokens[1], token::Token::Plus);
+        assert_eq!(tokens[2], token::Token::Identifier("GAMMA".to_string()));
     }
 }

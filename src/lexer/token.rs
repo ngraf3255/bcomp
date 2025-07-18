@@ -28,7 +28,7 @@ pub enum Token {
     Identifier(String),
 
     // Invalid Character
-    Invalid(char),    
+    Invalid(char),
 
     // Operators
     Plus,
@@ -53,5 +53,5 @@ pub enum Token {
     Asterisk,
 
     // End of input
-    EOF,
+    Eof,
 }
