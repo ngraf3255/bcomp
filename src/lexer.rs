@@ -3,6 +3,8 @@
 //! The lexer is the first module called at entry, and is the first thing to touch the code being modified
 //! TODO: Fill out the rest of the required rust documentation like the examples and such
 
+use std::{cell::Cell, vec};
+
 // We'll need to estable some kind of token system
 pub mod token;
 
@@ -14,22 +16,65 @@ pub mod token;
 #[allow(dead_code)]
 pub struct Lexer<'a> {
     input: &'a str,
-    position: usize,
-    read_position: usize,
-    ch: Option<char>,
+    size: Cell<usize>,
+    location: Cell<usize>,
+    ch: char,
 }
 
 #[allow(dead_code, unused_variables)]
 impl<'a> Lexer<'a> {
     pub fn new(input: &'a str) -> Self {
-        unimplemented!();
+        Self {
+            input: input,
+            size: input.chars().count().into(),
+            location: 0.into(),
+            ch: '\0',
+        }
+    }
+
+    fn parse_tokens(&self) -> Vec<token::Token> {
+
+        let mut tokens = vec!();
+
+        while self.location.get() < self.size.get() {
+            let tok = self.next_token();
+            tokens.push(tok);
+        }
+
+        tokens
     }
 
     fn read_char(&mut self) {
         unimplemented!();
     }
 
-    pub fn next_token(&mut self) -> token::Token {
+    // Read the next token
+    pub fn next_token(&self) -> token::Token {
         unimplemented!();
+    }
+
+    /// Take a look at the next character without removing it 
+    fn peek(&self) -> char {
+        if self.location.get() < self.size.get()  {
+            self.input.chars().nth(self.location.get()).unwrap()
+        }else {
+            '\0'
+        }
+    }
+}
+
+#[cfg(test)]
+mod test{
+    use ntest::timeout;
+
+    use crate::lexer::Lexer;
+
+
+
+    #[test]
+    #[timeout(100)]
+    fn test_peek() {
+        let lex = Lexer::new("Alphabet");
+        assert_eq!(lex.peek(), 'A');
     }
 }
