@@ -3,6 +3,8 @@
 //! The lexer is the first module called at entry, and is the first thing to touch the code being modified
 //! TODO: Fill out the rest of the required rust documentation like the examples and such
 
+use std::{cell::Cell, vec};
+
 // We'll need to estable some kind of token system
 pub mod token;
 
@@ -14,22 +16,196 @@ pub mod token;
 #[allow(dead_code)]
 pub struct Lexer<'a> {
     input: &'a str,
-    position: usize,
-    read_position: usize,
-    ch: Option<char>,
+    size: Cell<usize>, // ARCHER: I recently learned how to use Cell, and it lets u make mutable vars inside an immutable struct
+    location: Cell<usize>,
+    ch: char,
 }
 
 #[allow(dead_code, unused_variables)]
 impl<'a> Lexer<'a> {
     pub fn new(input: &'a str) -> Self {
-        unimplemented!();
+        Self {
+            input,
+            size: input.chars().count().into(),
+            location: 0.into(),
+            ch: '\0',
+        }
     }
 
-    fn read_char(&mut self) {
-        unimplemented!();
+    /// Parses the tokens of the input into a vector of tokens
+    fn parse_tokens(&self) -> Vec<token::Token> {
+        let mut tokens = vec![];
+
+        while self.location.get() < self.size.get() {
+            let tok = self.next_token();
+            tokens.push(tok);
+        }
+
+        tokens
     }
 
-    pub fn next_token(&mut self) -> token::Token {
-        unimplemented!();
+    /// Reads the next token and incriments the current location
+    ///
+    /// If used while the location is out of bounds, the function returns 0x00
+    fn read_char(&self) -> char {
+        if self.location.get() < self.size.get() {
+            let char = self.input.chars().nth(self.location.get()).unwrap();
+            self.location.set(self.location.get() + 1);
+            char // returns char
+        } else {
+            '\0'
+        }
+    }
+
+    /// Read the next token
+    ///
+    /// ARCHER: Theres a lot missing here, so you should take a look at this one
+    /// We're missing feature like keywords and line completions
+    pub fn next_token(&self) -> token::Token {
+        // Skip whitespace
+        while self.peek().is_whitespace() {
+            self.read_char();
+        }
+
+        let ch = self.peek();
+
+        match ch {
+            // Example: single-character tokens
+            '+' => {
+                self.read_char();
+                token::Token::Plus
+            }
+            '-' => {
+                self.read_char();
+                token::Token::Minus
+            }
+            '*' => {
+                self.read_char();
+                token::Token::Asterisk
+            }
+            '/' => {
+                self.read_char();
+                token::Token::Slash
+            }
+            '(' => {
+                self.read_char();
+                token::Token::LParen
+            }
+            ')' => {
+                self.read_char();
+                token::Token::RParen
+            }
+            '\0' => token::Token::Eof,
+            _ => {
+                // Example: identifier or number
+                if ch.is_alphabetic() {
+                    let ident = self.read_identifier();
+                    token::Token::Identifier(ident)
+                } else if ch.is_numeric() {
+                    let num = self.read_number();
+                    token::Token::Integer(num) // ARCHER: For now we'll just support integers, you should fix this
+                } else {
+                    self.read_char();
+                    token::Token::Invalid(ch)
+                }
+            }
+        }
+    }
+
+    /// Reads an identifier (e.g., variable/function name)
+    fn read_identifier(&self) -> String {
+        let mut ident = String::new();
+        while self.peek().is_alphanumeric() || self.peek() == '_' {
+            ident.push(self.read_char());
+        }
+        ident
+    }
+
+    /// Reads a number (integer only for now)
+    fn read_number(&self) -> i64 {
+        let mut num = String::new();
+        while self.peek().is_numeric() {
+            num.push(self.read_char());
+        }
+        num.parse().unwrap()
+    }
+
+    /// Take a look at the next character without incrimenting the location
+    ///
+    /// If used while the location is out of bounds, the function returns 0x00
+    fn peek(&self) -> char {
+        if self.location.get() < self.size.get() {
+            self.input.chars().nth(self.location.get()).unwrap()
+        } else {
+            '\0'
+        }
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use crate::lexer::{Lexer, token};
+    use ntest::timeout;
+
+    #[test]
+    #[timeout(100)]
+    fn test_peek() {
+        let lex: Lexer<'_> = Lexer::new("Alphabet");
+
+        assert_eq!(lex.peek(), 'A');
+        assert_eq!(lex.peek(), 'A');
+        assert_eq!(lex.peek(), 'A');
+        assert_eq!(lex.read_char(), 'A');
+
+        assert_eq!(lex.peek(), 'l');
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_read_char() {
+        let lex: Lexer<'_> = Lexer::new("Alphabet");
+
+        assert_eq!(lex.read_char(), 'A');
+        assert_eq!(lex.read_char(), 'l');
+        assert_eq!(lex.read_char(), 'p');
+        assert_eq!(lex.read_char(), 'h');
+        assert_eq!(lex.read_char(), 'a');
+        assert_eq!(lex.read_char(), 'b');
+        assert_eq!(lex.read_char(), 'e');
+        assert_eq!(lex.read_char(), 't');
+        assert_eq!(lex.read_char(), '\0');
+        assert_eq!(lex.read_char(), '\0');
+        assert_eq!(lex.read_char(), '\0');
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_next_token() {
+        // ARCHER: We'll probably want to flesh out this testcase a lot more as we expand the tokens
+        // Even now theres a lot more we can add
+        let lex: Lexer<'_> = Lexer::new("ALPHA + GAMMA");
+
+        assert_eq!(
+            lex.next_token(),
+            token::Token::Identifier("ALPHA".to_string())
+        );
+        assert_eq!(lex.next_token(), token::Token::Plus);
+        assert_eq!(
+            lex.next_token(),
+            token::Token::Identifier("GAMMA".to_string())
+        );
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_parse_tokens() {
+        let lex: Lexer<'_> = Lexer::new("ALPHA + GAMMA");
+        let tokens = lex.parse_tokens();
+
+        // ARCHER: We should probably add some guards to make sure our indexing never fails here
+        // Not a big fan of just using constants like this
+        assert_eq!(tokens[0], token::Token::Identifier("ALPHA".to_string()));
+        assert_eq!(tokens[1], token::Token::Plus);
+        assert_eq!(tokens[2], token::Token::Identifier("GAMMA".to_string()));
     }
 }

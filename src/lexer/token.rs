@@ -5,7 +5,7 @@
 
 #[allow(dead_code)]
 #[derive(Debug, Clone, PartialEq)]
-pub enum TokenKind {
+pub enum Token {
     // Keywords
     Print,
     Let,
@@ -27,6 +27,9 @@ pub enum TokenKind {
     String(String),
     Identifier(String),
 
+    // Invalid Character
+    Invalid(char),
+
     // Operators
     Plus,
     Minus,
@@ -38,6 +41,8 @@ pub enum TokenKind {
     LessEqual,
     GreaterEqual,
     NotEqual,
+    LParen,
+    RParen,
 
     // Symbols
     LeftParen,
@@ -45,14 +50,8 @@ pub enum TokenKind {
     Comma,
     Colon,
     Semicolon,
+    Asterisk,
 
     // End of input
     Eof,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct Token {
-    pub kind: TokenKind,
-    pub line: usize,
-    pub column: usize,
 }
