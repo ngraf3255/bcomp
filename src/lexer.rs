@@ -16,7 +16,7 @@ pub mod token;
 #[allow(dead_code)]
 pub struct Lexer<'a> {
     input: &'a str,
-    size: Cell<usize>,
+    size: Cell<usize>, // ARCHER: I recently learned how to use Cell, and it lets u make mutable vars inside an immutable struct
     location: Cell<usize>,
     ch: char,
 }
