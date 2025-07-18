@@ -100,6 +100,9 @@ impl<'a> Lexer<'a> {
                 // Example: identifier or number
                 if ch.is_alphabetic() {
                     let ident = self.read_identifier();
+
+
+                    
                     token::Token::Identifier(ident)
                 } else if ch.is_numeric() {
                     let num = self.read_number();
