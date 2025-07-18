@@ -150,7 +150,7 @@ mod test {
     #[test]
     #[timeout(100)]
     fn test_peek() {
-        let lex = Lexer::new("Alphabet");
+        let lex: Lexer<'_> = Lexer::new("Alphabet");
 
         assert_eq!(lex.peek(), 'A');
         assert_eq!(lex.peek(), 'A');
@@ -163,7 +163,7 @@ mod test {
     #[test]
     #[timeout(100)]
     fn test_read_char() {
-        let lex = Lexer::new("Alphabet");
+        let lex: Lexer<'_> = Lexer::new("Alphabet");
 
         assert_eq!(lex.read_char(), 'A');
         assert_eq!(lex.read_char(), 'l');
@@ -183,7 +183,7 @@ mod test {
     fn test_next_token() {
         // ARCHER: We'll probably want to flesh out this testcase a lot more as we expand the tokens
         // Even now theres a lot more we can add
-        let lex = Lexer::new("ALPHA + GAMMA");
+        let lex: Lexer<'_> = Lexer::new("ALPHA + GAMMA");
 
         assert_eq!(
             lex.next_token(),
@@ -199,7 +199,7 @@ mod test {
     #[test]
     #[timeout(100)]
     fn test_parse_tokens() {
-        let lex = Lexer::new("ALPHA + GAMMA");
+        let lex: Lexer<'_> = Lexer::new("ALPHA + GAMMA");
         let tokens = lex.parse_tokens();
 
         // ARCHER: We should probably add some guards to make sure our indexing never fails here
