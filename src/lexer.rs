@@ -45,10 +45,9 @@ impl<'a> Lexer<'a> {
     }
 
     /// Reads the next token and incriments the current location
-    /// 
+    ///
     /// If used while the location is out of bounds, the function returns 0x00
     fn read_char(&self) -> char {
-
         if self.location.get() < self.size.get() {
             self.input.chars().nth(self.location.get()).unwrap()
         } else {
@@ -62,7 +61,7 @@ impl<'a> Lexer<'a> {
     }
 
     /// Take a look at the next character without incrimenting the location
-    /// 
+    ///
     /// If used while the location is out of bounds, the function returns 0x00
     fn peek(&self) -> char {
         if self.location.get() < self.size.get() {
