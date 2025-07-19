@@ -64,6 +64,9 @@ impl<'a> Lexer<'a> {
         while self.peek().is_whitespace() {
             self.read_char();
         }
+        while self.peek() == '\n' {
+            self.read_char();
+        }
 
         let ch = self.peek();
 
@@ -125,7 +128,7 @@ impl<'a> Lexer<'a> {
                 if ch_literal.chars().count() > 3 {
                     return token::Token::InvalidLit(ch_literal);
                     //'allkjslk'
-                }else if ch_literal.chars().count() < 3 {
+                } else if ch_literal.chars().count() < 3 {
                     return token::Token::InvalidLit(ch_literal);
                     //''
                 }
@@ -138,41 +141,29 @@ impl<'a> Lexer<'a> {
                     //checks if the token is a keyword
                     if ident == "print" {
                         return token::Token::Print;
-                    }
-                    else if ident == "let" {
+                    } else if ident == "let" {
                         return token::Token::Let;
-                    }
-                    else if ident == "if" {
+                    } else if ident == "if" {
                         return token::Token::If;
-                    }
-                    else if ident == "then" {
+                    } else if ident == "then" {
                         return token::Token::Then;
-                    }
-                    else if ident == "else" {
+                    } else if ident == "else" {
                         return token::Token::Else;
-                    }
-                    else if ident == "for" {
+                    } else if ident == "for" {
                         return token::Token::For;
-                    }
-                    else if ident == "to" {
+                    } else if ident == "to" {
                         return token::Token::To;
-                    }
-                    else if ident == "next" {
+                    } else if ident == "next" {
                         return token::Token::Next;
-                    }
-                    else if ident == "goto" {
+                    } else if ident == "goto" {
                         return token::Token::Goto;
-                    }
-                    else if ident == "gosub" {
+                    } else if ident == "gosub" {
                         return token::Token::Gosub;
-                    }
-                    else if ident == "return" {
+                    } else if ident == "return" {
                         return token::Token::Return;
-                    }
-                    else if ident == "end" {
+                    } else if ident == "end" {
                         return token::Token::End;
-                    }
-                    else if ident == "rem" {
+                    } else if ident == "rem" {
                         return token::Token::Rem;
                     }
                     token::Token::Identifier(ident)
@@ -294,7 +285,7 @@ mod test {
         assert_eq!(tokens[1], token::Token::String(String::from("\"Sheep\"")));
         assert_eq!(tokens[2], token::Token::String(String::from("\"LITERAL\"")));
     }
-    
+
     #[test]
     #[timeout(100)]
     fn test_char_lit_token() {
@@ -311,7 +302,10 @@ mod test {
         let lex: Lexer<'_> = Lexer::new("\"aaaaaaaa");
         let tokens: Vec<token::Token> = lex.parse_tokens();
 
-        assert_eq!(tokens[0], token::Token::InvalidLit("\"aaaaaaaa".to_string()));
+        assert_eq!(
+            tokens[0],
+            token::Token::InvalidLit("\"aaaaaaaa".to_string())
+        );
     }
 
     #[test]
@@ -320,13 +314,17 @@ mod test {
         let lex: Lexer<'_> = Lexer::new("'aaaaaaaa");
         let tokens: Vec<token::Token> = lex.parse_tokens();
 
-        assert_eq!(tokens[0], token::Token::InvalidLit("\'aaaaaaaa".to_string()));
+        assert_eq!(
+            tokens[0],
+            token::Token::InvalidLit("\'aaaaaaaa".to_string())
+        );
     }
 
     #[test]
     #[timeout(100)]
     fn test_parse_keywords() {
-        let lex: Lexer<'_> = Lexer::new("print let if then else for to next goto gosub return end rem");
+        let lex: Lexer<'_> =
+            Lexer::new("print let if then else for to next goto gosub return end rem");
         let tokens: Vec<token::Token> = lex.parse_tokens();
 
         assert_eq!(tokens[0], token::Token::Print);
