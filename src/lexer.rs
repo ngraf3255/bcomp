@@ -95,57 +95,78 @@ impl<'a> Lexer<'a> {
             }
             '\0' => token::Token::Eof,
             '\"' => {
-                self.read_char();
-                let mut str_literal: String = String::from("\"");
                 let mut str_lit_char = self.read_char();
+                let mut str_literal: String = String::new();
+                str_literal.push(str_lit_char);
+                str_lit_char = self.read_char();
                 while str_lit_char != '\"' {
                     str_literal.push(str_lit_char);
                     str_lit_char = self.read_char();
                 }
-                str_literal.push('\"');
+                str_literal.push(str_lit_char);
                 token::Token::String(str_literal)
+            }
+            '\'' => {
+                let mut ch_lit_char = self.read_char();
+                let mut ch_literal: String = String::new();
+                ch_literal.push(ch_lit_char);
+                ch_lit_char = self.read_char();
+                while ch_lit_char != '\'' {
+                    ch_literal.push(ch_lit_char);
+                    ch_lit_char = self.read_char();
+                }
+                ch_literal.push(ch_lit_char);
+                if ch_literal.chars().count() > 3 {
+                    return token::Token::InvalidLit(ch_literal);
+                    //'allkjslk'
+                }else if ch_literal.chars().count() < 3 {
+                    return token::Token::InvalidLit(ch_literal);
+                    //''
+                }
+                token::Token::Char(ch_literal.chars().nth(1).unwrap())
             }
             _ => {
                 // Example: identifier or number
                 if ch.is_alphabetic() {
                     let ident: String = self.read_identifier();
-                    if ident == String::from("print") {
+                    //checks if the token is a keyword
+                    if ident == "print" {
                         return token::Token::Print;
                     }
-                    else if ident == String::from("let") {
+                    else if ident == "let" {
                         return token::Token::Let;
                     }
-                    else if ident == String::from("if") {
+                    else if ident == "if" {
                         return token::Token::If;
                     }
-                    else if ident == String::from("then") {
+                    else if ident == "then" {
                         return token::Token::Then;
                     }
-                    else if ident == String::from("else") {
+                    else if ident == "else" {
                         return token::Token::Else;
                     }
-                    else if ident == String::from("for") {
+                    else if ident == "for" {
                         return token::Token::For;
                     }
-                    else if ident == String::from("to") {
+                    else if ident == "to" {
                         return token::Token::To;
                     }
-                    else if ident == String::from("next") {
+                    else if ident == "next" {
                         return token::Token::Next;
                     }
-                    else if ident == String::from("goto") {
+                    else if ident == "goto" {
                         return token::Token::Goto;
                     }
-                    else if ident == String::from("gosub") {
+                    else if ident == "gosub" {
                         return token::Token::Gosub;
                     }
-                    else if ident == String::from("return") {
+                    else if ident == "return" {
                         return token::Token::Return;
                     }
-                    else if ident == String::from("end") {
+                    else if ident == "end" {
                         return token::Token::End;
                     }
-                    else if ident == String::from("rem") {
+                    else if ident == "rem" {
                         return token::Token::Rem;
                     }
                     token::Token::Identifier(ident)
@@ -266,6 +287,16 @@ mod test {
         assert_eq!(tokens[0], token::Token::String(String::from("\"ABCD\"")));
         assert_eq!(tokens[1], token::Token::String(String::from("\"Sheep\"")));
         assert_eq!(tokens[2], token::Token::String(String::from("\"LITERAL\"")));
+    }
+    
+    #[test]
+    #[timeout(100)]
+    fn test_char_lit_token() {
+        let lex: Lexer<'_> = Lexer::new("'a' 'ab'");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::Char('a'));
+        assert_eq!(tokens[1], token::Token::InvalidLit("'ab'".to_string()));
     }
 
     #[test]

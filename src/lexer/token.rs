@@ -25,10 +25,12 @@ pub enum Token {
     Integer(i64),
     Float(f64),
     String(String),
+    Char(char),
     Identifier(String),
 
     // Invalid Character
     Invalid(char),
+    InvalidLit(String),
 
     // Operators
     Plus,
