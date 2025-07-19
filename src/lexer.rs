@@ -101,6 +101,9 @@ impl<'a> Lexer<'a> {
                 str_lit_char = self.read_char();
                 while str_lit_char != '\"' {
                     str_literal.push(str_lit_char);
+                    if self.size == self.location {
+                        return token::Token::InvalidLit(str_literal);
+                    }
                     str_lit_char = self.read_char();
                 }
                 str_literal.push(str_lit_char);
@@ -113,6 +116,9 @@ impl<'a> Lexer<'a> {
                 ch_lit_char = self.read_char();
                 while ch_lit_char != '\'' {
                     ch_literal.push(ch_lit_char);
+                    if self.size == self.location {
+                        return token::Token::InvalidLit(ch_literal);
+                    }
                     ch_lit_char = self.read_char();
                 }
                 ch_literal.push(ch_lit_char);
@@ -297,6 +303,24 @@ mod test {
 
         assert_eq!(tokens[0], token::Token::Char('a'));
         assert_eq!(tokens[1], token::Token::InvalidLit("'ab'".to_string()));
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_invalid_str_literal() {
+        let lex: Lexer<'_> = Lexer::new("\"aaaaaaaa");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::InvalidLit("\"aaaaaaaa".to_string()));
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_invalid_ch_literal() {
+        let lex: Lexer<'_> = Lexer::new("'aaaaaaaa");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::InvalidLit("\'aaaaaaaa".to_string()));
     }
 
     #[test]
