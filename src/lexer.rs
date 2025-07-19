@@ -18,7 +18,6 @@ pub struct Lexer<'a> {
     input: &'a str,
     size: Cell<usize>, // ARCHER: I recently learned how to use Cell, and it lets u make mutable vars inside an immutable struct
     location: Cell<usize>,
-    ch: char,
 }
 
 #[allow(dead_code, unused_variables)]
@@ -28,7 +27,6 @@ impl<'a> Lexer<'a> {
             input,
             size: input.chars().count().into(),
             location: 0.into(),
-            ch: '\0',
         }
     }
 
@@ -44,7 +42,7 @@ impl<'a> Lexer<'a> {
         tokens
     }
 
-    /// Reads the next token and incriments the current location
+    /// Reads the next token and increments the current location
     ///
     /// If used while the location is out of bounds, the function returns 0x00
     fn read_char(&self) -> char {
@@ -96,13 +94,59 @@ impl<'a> Lexer<'a> {
                 token::Token::RParen
             }
             '\0' => token::Token::Eof,
+            '\"' => {
+                let mut str_literal: String = String::from("\"");
+                let mut str_lit_char = self.read_char();
+                while ch != '\"' {
+                    str_literal.push(str_lit_char);
+                    str_lit_char = self.read_char();
+                }
+                str_literal.push('\"');
+                token::Token::String(str_literal)
+            }
             _ => {
                 // Example: identifier or number
                 if ch.is_alphabetic() {
-                    let ident = self.read_identifier();
-
-
-                    
+                    let ident: String = self.read_identifier();
+                    if ident == String::from("print") {
+                        return token::Token::Print;
+                    }
+                    else if ident == String::from("let") {
+                        return token::Token::Let;
+                    }
+                    else if ident == String::from("if") {
+                        return token::Token::If;
+                    }
+                    else if ident == String::from("then") {
+                        return token::Token::Then;
+                    }
+                    else if ident == String::from("else") {
+                        return token::Token::Else;
+                    }
+                    else if ident == String::from("for") {
+                        return token::Token::For;
+                    }
+                    else if ident == String::from("to") {
+                        return token::Token::To;
+                    }
+                    else if ident == String::from("next") {
+                        return token::Token::Next;
+                    }
+                    else if ident == String::from("goto") {
+                        return token::Token::Goto;
+                    }
+                    else if ident == String::from("gosub") {
+                        return token::Token::Gosub;
+                    }
+                    else if ident == String::from("return") {
+                        return token::Token::Return;
+                    }
+                    else if ident == String::from("end") {
+                        return token::Token::End;
+                    }
+                    else if ident == String::from("rem") {
+                        return token::Token::Rem;
+                    }
                     token::Token::Identifier(ident)
                 } else if ch.is_numeric() {
                     let num = self.read_number();
@@ -203,12 +247,21 @@ mod test {
     #[timeout(100)]
     fn test_parse_tokens() {
         let lex: Lexer<'_> = Lexer::new("ALPHA + GAMMA");
-        let tokens = lex.parse_tokens();
+        let tokens: Vec<token::Token> = lex.parse_tokens();
 
         // ARCHER: We should probably add some guards to make sure our indexing never fails here
         // Not a big fan of just using constants like this
         assert_eq!(tokens[0], token::Token::Identifier("ALPHA".to_string()));
         assert_eq!(tokens[1], token::Token::Plus);
         assert_eq!(tokens[2], token::Token::Identifier("GAMMA".to_string()));
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_string_token() {
+        let lex: Lexer<'_> = Lexer::new("\"ABCD\"");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[2], token::Token::String(String::from("\"ABCD\"")));
     }
 }
