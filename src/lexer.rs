@@ -95,9 +95,10 @@ impl<'a> Lexer<'a> {
             }
             '\0' => token::Token::Eof,
             '\"' => {
+                self.read_char();
                 let mut str_literal: String = String::from("\"");
                 let mut str_lit_char = self.read_char();
-                while ch != '\"' {
+                while str_lit_char != '\"' {
                     str_literal.push(str_lit_char);
                     str_lit_char = self.read_char();
                 }
@@ -259,9 +260,32 @@ mod test {
     #[test]
     #[timeout(100)]
     fn test_string_token() {
-        let lex: Lexer<'_> = Lexer::new("\"ABCD\"");
+        let lex: Lexer<'_> = Lexer::new("\"ABCD\" \"Sheep\" \"LITERAL\"");
         let tokens: Vec<token::Token> = lex.parse_tokens();
 
-        assert_eq!(tokens[2], token::Token::String(String::from("\"ABCD\"")));
+        assert_eq!(tokens[0], token::Token::String(String::from("\"ABCD\"")));
+        assert_eq!(tokens[1], token::Token::String(String::from("\"Sheep\"")));
+        assert_eq!(tokens[2], token::Token::String(String::from("\"LITERAL\"")));
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_parse_keywords() {
+        let lex: Lexer<'_> = Lexer::new("print let if then else for to next goto gosub return end rem");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::Print);
+        assert_eq!(tokens[1], token::Token::Let);
+        assert_eq!(tokens[2], token::Token::If);
+        assert_eq!(tokens[3], token::Token::Then);
+        assert_eq!(tokens[4], token::Token::Else);
+        assert_eq!(tokens[5], token::Token::For);
+        assert_eq!(tokens[6], token::Token::To);
+        assert_eq!(tokens[7], token::Token::Next);
+        assert_eq!(tokens[8], token::Token::Goto);
+        assert_eq!(tokens[9], token::Token::Gosub);
+        assert_eq!(tokens[10], token::Token::Return);
+        assert_eq!(tokens[11], token::Token::End);
+        assert_eq!(tokens[12], token::Token::Rem);
     }
 }
