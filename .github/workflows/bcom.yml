@@ -15,7 +15,7 @@ jobs:
       - name: Install LLVM and Clang
         uses: KyleMayes/install-llvm-action@v2
         with:
-          version: "18.1.3"
+          version: "18"
       - name: Pass linter
         run: |
           cargo clippy -- -Dwarnings
@@ -36,7 +36,7 @@ jobs:
       - name: Install LLVM and Clang
         uses: KyleMayes/install-llvm-action@v2
         with:
-          version: "18.1.3"
+          version: "18"
       - name: Build source
         run: cargo build --all-targets
       - name: Test source
