@@ -8,3 +8,6 @@ ntest = "0.9.3"
 
 [build-dependencies]
 cc = "1.0"
+
+[llvm]
+link-shared = true
