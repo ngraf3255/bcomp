@@ -127,10 +127,9 @@ impl<'a> Lexer<'a> {
                 ch_literal.push(ch_lit_char);
                 if ch_literal.chars().count() > 3 {
                     return token::Token::InvalidLit(ch_literal);
-                    //'allkjslk'
                 } else if ch_literal.chars().count() < 3 {
                     return token::Token::InvalidLit(ch_literal);
-                    //''
+
                 }
                 token::Token::Char(ch_literal.chars().nth(1).unwrap())
             }
@@ -340,5 +339,16 @@ mod test {
         assert_eq!(tokens[10], token::Token::Return);
         assert_eq!(tokens[11], token::Token::End);
         assert_eq!(tokens[12], token::Token::Rem);
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_invalid_num() {
+        let lex: Lexer<'_> =
+            Lexer::new("65e");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::Integer(65));
+        assert_eq!(tokens[1], token::Token::Identifier("e".to_string()));
     }
 }
