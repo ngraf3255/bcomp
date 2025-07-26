@@ -17,3 +17,7 @@ static std::unique_ptr<llvm::Module> Module;
 static std::unique_ptr<llvm::IRBuilder<>> Builder;
 static std::unordered_map<std::string, llvm::Value *> NamedValues;
 
+//** Initializes the needed LLVM modules */
+int init_llvm() {
+
+}

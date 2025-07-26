@@ -6,8 +6,6 @@ env:
 jobs:
   lint:
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/plc-lang/rust-llvm:latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -29,7 +27,7 @@ jobs:
     needs: [lint]
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/plc-lang/rust-llvm:latest
+      image: rust:1.88
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4

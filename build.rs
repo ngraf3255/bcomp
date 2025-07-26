@@ -5,5 +5,5 @@ fn main() {
         .compile("llvm_emitter");
     println!("cargo::rerun-if-changed=src/emitter/llvm.cpp");
     println!("cargo:rustc-link-lib=dylib=LLVMCore");
-    println!("cargo:rustc-link-search=native=/usr/lib/llvm-18/lib");
+    println!("cargo:rustc-link-search=native=/usr/lib/llvm-18/lib:/home/runner/work/bcomp/bcomp/llvm");
 }
