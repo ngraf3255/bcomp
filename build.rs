@@ -32,5 +32,5 @@ fn main() {
 
     println!("cargo:rerun-if-changed=src/emitter/llvm.cpp");
     println!("cargo:rustc-link-lib=dylib=LLVMCore");
-    println!("cargo:rustc-link-search=native={}", libdir);
+    println!("cargo:rustc-link-search=native={libdir}");
 }

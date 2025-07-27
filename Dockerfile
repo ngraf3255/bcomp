@@ -8,7 +8,8 @@ RUN apt-get update && \
     apt-get install -y \
         llvm-19 clang-19 lld-19 llvm-19-dev && \
     apt-get clean && rm -rf /var/lib/apt/lists/* \
-    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y \
-    rustup component add clippy
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y 
+
+RUN rustup component add clippy
 
 WORKDIR /workspace
