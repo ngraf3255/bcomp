@@ -30,7 +30,7 @@ To work with LLVM IR, you need to have LLVM installed:
     `brew install llvm`
 - For other platforms, see the [LLVM download page](https://llvm.org/).
 
-Ideally we are using llvm 18, so we can only guarantee operation with this version.
+Ideally we are using llvm 19, so we can only guarantee operation with this version.
 
 ### How to Run LLVM IR
 
