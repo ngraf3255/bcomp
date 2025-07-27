@@ -1,10 +1,36 @@
+use std::process::Command;
+use std::str;
+
 fn main() {
+    let include = String::from_utf8(
+        Command::new("llvm-config-19")
+            .arg("--includedir")
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap()
+    .trim()
+    .to_string();
+
+    let libdir = str::from_utf8(
+        &Command::new("llvm-config-19")
+            .arg("--libdir")
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap()
+    .trim()
+    .to_string();
+
     cc::Build::new()
         .file("src/emitter/llvm.cpp")
         .cpp(true)
+        .include(&include)
         .compile("llvm_emitter");
-    println!("cargo::rerun-if-changed=src/emitter/llvm.cpp");
+
+    println!("cargo:rerun-if-changed=src/emitter/llvm.cpp");
     println!("cargo:rustc-link-lib=dylib=LLVMCore");
-    // /usr/lib is local installation location and /home/runner/work/bcomp/bcomp/llvm is buildbot
-    println!("cargo:rustc-link-search=native=/usr/lib/llvm-18/lib:/home/runner/work/bcomp/bcomp/llvm/lib");
+    println!("cargo:rustc-link-search=native={}", libdir);
 }
