@@ -20,4 +20,6 @@ static std::unordered_map<std::string, llvm::Value *> NamedValues;
 //** Initializes the needed LLVM modules */
 int init_llvm() {
 
+
+    return 0;
 }

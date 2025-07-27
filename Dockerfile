@@ -11,5 +11,6 @@ RUN apt-get update && \
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y 
 
 RUN rustup component add clippy
+RUN rustup component add rustfmt
 
 WORKDIR /workspace
