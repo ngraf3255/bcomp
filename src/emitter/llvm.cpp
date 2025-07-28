@@ -20,6 +20,13 @@ static std::unordered_map<std::string, llvm::Value *> NamedValues;
 //** Initializes the needed LLVM modules */
 int init_llvm() {
 
+    Context = std::make_unique<llvm::LLVMContext>();
+    Module = std::make_unique<llvm::Module>("bcomp module tool", *Context);
 
+    // Creates builder for the module
+    Builder = std::make_unique<llvm::IRBuilder<>>(*Context);
+
+    // Add logic to verify context, module, and builder creation went well
     return 0;
 }
+

@@ -4,6 +4,11 @@
 use crate::parser;
 use std::marker::PhantomData;
 
+#[link(name = "llvm_emitter", kind = "static")]
+unsafe extern "C" {
+    fn init_llvm() -> isize;
+}
+
 /// The emiter structure, including a lifetime.
 ///
 /// See lexer.rs about doing away with lifetimes like this
@@ -36,5 +41,19 @@ impl<'ctx> Emitter<'ctx> {
     /// Emit some mathmatical expression
     fn emit_expression(&mut self, expr: &parser::AstNode) {
         unimplemented!();
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use ntest::timeout;
+
+    use crate::emitter::init_llvm;
+
+    #[test]
+    #[timeout(100)]
+    fn test_llvm_init() {
+        unsafe { init_llvm() };
+        assert!(true);
     }
 }
