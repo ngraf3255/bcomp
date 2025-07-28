@@ -138,6 +138,13 @@ fn main() {
                 );
                 let name = path.file_stem().unwrap().to_str().unwrap();
                 name.trim_start_matches("lib")
+            } else if lib.ends_with(".so") {
+                println!(
+                    "cargo:rustc-link-search=native={}",
+                    path.parent().unwrap().display()
+                );
+                let name = path.file_stem().unwrap().to_str().unwrap();
+                name.trim_start_matches("lib")
             } else {
                 let name = path.file_name().unwrap().to_str().unwrap();
                 name.trim_end_matches(".lib")
