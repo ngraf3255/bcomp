@@ -58,6 +58,50 @@ fn main() {
     // Link in all LLVM libraries, if we're using the "wrong" llvm-config then
     // we don't pick up system libs because unfortunately they're for the host
     // of llvm-config, not the target that we're attempting to link.
+    // Determine the LLVM include and library directories up front so we can
+    // link our C++ emitter library before the LLVM libraries themselves.
+    let include = String::from_utf8(
+        Command::new("llvm-config-19")
+            .arg("--includedir")
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap()
+    .trim()
+    .to_string();
+
+    let libdir = str::from_utf8(
+        &Command::new("llvm-config-19")
+            .arg("--libdir")
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap()
+    .trim()
+    .to_string();
+
+    println!("cargo:rerun-if-changed=src/emitter/llvm.cpp");
+    println!("cargo:rustc-link-search=native={libdir}");
+    // Ensure libllvm_emitter is listed before any LLVM libraries so that its
+    // references can be resolved correctly.
+
+    println!("cargo:rustc-link-lib=static=llvm_emitter");
+
+    cc::Build::new()
+        .file("src/emitter/llvm.cpp")
+        .cpp(true)
+        .include(&include)
+        .flag("-Wno-unused-parameter")
+        .flag("-Wno-unused-local-typedefs")
+        .flag("-Wno-sign-compare")
+        .flag("-Wno-missing-field-initializers")
+        .flag("-Wno-cast-function-type")
+        .flag("-Wno-unknown-pragmas")
+        .compiler("clang++-19")
+        .compile("llvm_emitter");
+
     let mut cmd = Command::new(&llvm_config);
     cmd.arg(llvm_link_arg).arg("--libs");
 
@@ -170,42 +214,5 @@ fn main() {
         }
     }
 
-    let include = String::from_utf8(
-        Command::new("llvm-config-19")
-            .arg("--includedir")
-            .output()
-            .unwrap()
-            .stdout,
-    )
-    .unwrap()
-    .trim()
-    .to_string();
-
-    let libdir = str::from_utf8(
-        &Command::new("llvm-config-19")
-            .arg("--libdir")
-            .output()
-            .unwrap()
-            .stdout,
-    )
-    .unwrap()
-    .trim()
-    .to_string();
-
-    println!("cargo:rerun-if-changed=src/emitter/llvm.cpp");
-    println!("cargo:rustc-link-lib=static=llvm_emitter");
-    println!("cargo:rustc-link-search=native={libdir}");
-
-    cc::Build::new()
-        .file("src/emitter/llvm.cpp")
-        .cpp(true)
-        .include(&include)
-        .flag("-Wno-unused-parameter")
-        .flag("-Wno-unused-local-typedefs")
-        .flag("-Wno-sign-compare")
-        .flag("-Wno-missing-field-initializers")
-        .flag("-Wno-cast-function-type")
-        .flag("-Wno-unknown-pragmas")
-        .compiler("clang++-19")
-        .compile("llvm_emitter");
+    println!("cargo:rustc-link-lib=dylib=stdc++");
 }
