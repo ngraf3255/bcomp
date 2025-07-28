@@ -20,6 +20,8 @@ pub struct Emitter<'ctx> {
 #[allow(unused_variables, dead_code)]
 impl<'ctx> Emitter<'ctx> {
     pub fn new(module_name: &str) -> Self {
+        unsafe { init_llvm() };
+
         unimplemented!()
     }
 
@@ -54,6 +56,5 @@ mod test {
     #[timeout(100)]
     fn test_llvm_init() {
         unsafe { init_llvm() };
-        assert!(true);
     }
 }
