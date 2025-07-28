@@ -169,36 +169,6 @@ fn main() {
         println!("cargo:rustc-link-lib={kind}={name}");
     }
 
-    // LLVM ldflags
-    //
-    // If we're a cross-compile of LLVM then unfortunately we can't trust these
-    // ldflags (largely where all the LLVM libs are located). Currently just
-    // hack around this by replacing the host triple with the target and pray
-    // that those -L directories are the same!
-    let mut cmd = Command::new(&llvm_config);
-    cmd.arg(llvm_link_arg).arg("--ldflags");
-    for lib in output(&mut cmd).split_whitespace() {
-        if is_crossed {
-            if let Some(stripped) = lib.strip_prefix("-LIBPATH:") {
-                println!(
-                    "cargo:rustc-link-search=native={}",
-                    stripped.replace(&host, &target)
-                );
-            } else if let Some(stripped) = lib.strip_prefix("-L") {
-                println!(
-                    "cargo:rustc-link-search=native={}",
-                    stripped.replace(&host, &target)
-                );
-            }
-        } else if let Some(stripped) = lib.strip_prefix("-LIBPATH:") {
-            println!("cargo:rustc-link-search=native={stripped}");
-        } else if let Some(stripped) = lib.strip_prefix("-l") {
-            println!("cargo:rustc-link-lib={stripped}");
-        } else if let Some(stripped) = lib.strip_prefix("-L") {
-            println!("cargo:rustc-link-search=native={stripped}");
-        }
-    }
-
     // Some LLVM linker flags (-L and -l) may be needed even when linking
     // rustc_llvm, for example when using static libc++, we may need to
     // manually specify the library search path and -ldl -lpthread as link
