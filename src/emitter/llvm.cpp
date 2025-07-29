@@ -34,7 +34,8 @@ int generate_num(double value) {
     // this is fucked
     // I need to spend some more time thinking about how to architect
     // what does the IR generation, and how I want to pass things accross ffi
-    return (int) (llvm::ConstantFP::get(*Context, llvm::APFloat(value)));
+    // return (int) (llvm::ConstantFP::get(*Context, llvm::APFloat(value)));
+    return 0;
 }
 
 int generate_expr() {
