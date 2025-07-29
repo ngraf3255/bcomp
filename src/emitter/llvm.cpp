@@ -30,3 +30,22 @@ int init_llvm() {
     return 0;
 }
 
+int generate_num(double value) {
+    // this is fucked
+    return (int) (llvm::ConstantFP::get(*Context, llvm::APFloat(value)));
+}
+
+int generate_expr() {
+
+}
+
+
+int shutdown_llvm() {
+
+    // Displays the generated llvm
+    // we shouldn't have to worry about deleting 
+    // unique_ptrs since they will automatically 
+    // delete at the end of program execution
+    Module->print(llvm::errs(), nullptr);
+}
+

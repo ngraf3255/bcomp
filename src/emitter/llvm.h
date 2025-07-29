@@ -25,6 +25,8 @@ extern "C" {
 
     int generate_function_definition();
 
+    int shutdown_llvm();
+
 }
 
 #endif // EMITTER_LLVM_H
