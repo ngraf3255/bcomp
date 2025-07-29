@@ -16,9 +16,8 @@ pub mod token;
 #[allow(dead_code)]
 pub struct Lexer<'a> {
     input: &'a str,
-    size: Cell<usize>, // ARCHER: I recently learned how to use Cell, and it lets u make mutable vars inside an immutable struct
+    size: Cell<usize>,
     location: Cell<usize>,
-    ch: char,
 }
 
 #[allow(dead_code, unused_variables)]
@@ -28,7 +27,6 @@ impl<'a> Lexer<'a> {
             input,
             size: input.chars().count().into(),
             location: 0.into(),
-            ch: '\0',
         }
     }
 
@@ -44,7 +42,7 @@ impl<'a> Lexer<'a> {
         tokens
     }
 
-    /// Reads the next token and incriments the current location
+    /// Reads the next token and increments the current location
     ///
     /// If used while the location is out of bounds, the function returns 0x00
     fn read_char(&self) -> char {
@@ -59,11 +57,12 @@ impl<'a> Lexer<'a> {
 
     /// Read the next token
     ///
-    /// ARCHER: Theres a lot missing here, so you should take a look at this one
-    /// We're missing feature like keywords and line completions
     pub fn next_token(&self) -> token::Token {
         // Skip whitespace
         while self.peek().is_whitespace() {
+            self.read_char();
+        }
+        while self.peek() == '\n' {
             self.read_char();
         }
 
@@ -96,11 +95,60 @@ impl<'a> Lexer<'a> {
                 token::Token::RParen
             }
             '\0' => token::Token::Eof,
+            '\"' => {
+                let mut str_lit_char = self.read_char();
+                let mut str_literal: String = String::new();
+                str_literal.push(str_lit_char);
+                str_lit_char = self.read_char();
+                while str_lit_char != '\"' {
+                    str_literal.push(str_lit_char);
+                    if self.size == self.location {
+                        return token::Token::InvalidLit(str_literal);
+                    }
+                    str_lit_char = self.read_char();
+                }
+                str_literal.push(str_lit_char);
+                token::Token::String(str_literal)
+            }
+            '\'' => {
+                let mut ch_lit_char = self.read_char();
+                let mut ch_literal: String = String::new();
+                ch_literal.push(ch_lit_char);
+                ch_lit_char = self.read_char();
+                while ch_lit_char != '\'' {
+                    ch_literal.push(ch_lit_char);
+                    if self.size == self.location {
+                        return token::Token::InvalidLit(ch_literal);
+                    }
+                    ch_lit_char = self.read_char();
+                }
+                ch_literal.push(ch_lit_char);
+                if ch_literal.chars().count() > 3 || ch_literal.chars().count() < 3 {
+                    return token::Token::InvalidLit(ch_literal);
+                }
+                token::Token::Char(ch_literal.chars().nth(1).unwrap())
+            }
             _ => {
                 // Example: identifier or number
                 if ch.is_alphabetic() {
-                    let ident = self.read_identifier();
-                    token::Token::Identifier(ident)
+                    let ident: String = self.read_identifier();
+                    //checks if the token is a keyword
+                    match ident.as_str() {
+                        "print" => token::Token::Print,
+                        "let" => token::Token::Let,
+                        "if" => token::Token::If,
+                        "then" => token::Token::Then,
+                        "else" => token::Token::Else,
+                        "for" => token::Token::For,
+                        "to" => token::Token::To,
+                        "next" => token::Token::Next,
+                        "goto" => token::Token::Goto,
+                        "gosub" => token::Token::Gosub,
+                        "return" => token::Token::Return,
+                        "end" => token::Token::End,
+                        "rem" => token::Token::Rem,
+                        _ => token::Token::Identifier(ident),
+                    }
                 } else if ch.is_numeric() {
                     let num = self.read_number();
                     token::Token::Integer(num) // ARCHER: For now we'll just support integers, you should fix this
@@ -200,12 +248,89 @@ mod test {
     #[timeout(100)]
     fn test_parse_tokens() {
         let lex: Lexer<'_> = Lexer::new("ALPHA + GAMMA");
-        let tokens = lex.parse_tokens();
+        let tokens: Vec<token::Token> = lex.parse_tokens();
 
         // ARCHER: We should probably add some guards to make sure our indexing never fails here
         // Not a big fan of just using constants like this
         assert_eq!(tokens[0], token::Token::Identifier("ALPHA".to_string()));
         assert_eq!(tokens[1], token::Token::Plus);
         assert_eq!(tokens[2], token::Token::Identifier("GAMMA".to_string()));
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_string_token() {
+        let lex: Lexer<'_> = Lexer::new("\"ABCD\" \"Sheep\" \"LITERAL\"");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::String(String::from("\"ABCD\"")));
+        assert_eq!(tokens[1], token::Token::String(String::from("\"Sheep\"")));
+        assert_eq!(tokens[2], token::Token::String(String::from("\"LITERAL\"")));
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_char_lit_token() {
+        let lex: Lexer<'_> = Lexer::new("'a' 'ab'");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::Char('a'));
+        assert_eq!(tokens[1], token::Token::InvalidLit("'ab'".to_string()));
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_invalid_str_literal() {
+        let lex: Lexer<'_> = Lexer::new("\"aaaaaaaa");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(
+            tokens[0],
+            token::Token::InvalidLit("\"aaaaaaaa".to_string())
+        );
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_invalid_ch_literal() {
+        let lex: Lexer<'_> = Lexer::new("'aaaaaaaa");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(
+            tokens[0],
+            token::Token::InvalidLit("\'aaaaaaaa".to_string())
+        );
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_parse_keywords() {
+        let lex: Lexer<'_> =
+            Lexer::new("print let if then else for to next goto gosub return end rem");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::Print);
+        assert_eq!(tokens[1], token::Token::Let);
+        assert_eq!(tokens[2], token::Token::If);
+        assert_eq!(tokens[3], token::Token::Then);
+        assert_eq!(tokens[4], token::Token::Else);
+        assert_eq!(tokens[5], token::Token::For);
+        assert_eq!(tokens[6], token::Token::To);
+        assert_eq!(tokens[7], token::Token::Next);
+        assert_eq!(tokens[8], token::Token::Goto);
+        assert_eq!(tokens[9], token::Token::Gosub);
+        assert_eq!(tokens[10], token::Token::Return);
+        assert_eq!(tokens[11], token::Token::End);
+        assert_eq!(tokens[12], token::Token::Rem);
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_invalid_num() {
+        let lex: Lexer<'_> = Lexer::new("65e");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::Integer(65));
+        assert_eq!(tokens[1], token::Token::Identifier("e".to_string()));
     }
 }
