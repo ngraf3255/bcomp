@@ -123,9 +123,7 @@ impl<'a> Lexer<'a> {
                     ch_lit_char = self.read_char();
                 }
                 ch_literal.push(ch_lit_char);
-                if ch_literal.chars().count() > 3 {
-                    return token::Token::InvalidLit(ch_literal);
-                } else if ch_literal.chars().count() < 3 {
+                if ch_literal.chars().count() > 3 || ch_literal.chars().count() < 3 {
                     return token::Token::InvalidLit(ch_literal);
                 }
                 token::Token::Char(ch_literal.chars().nth(1).unwrap())
