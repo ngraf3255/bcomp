@@ -16,7 +16,7 @@ pub mod token;
 #[allow(dead_code)]
 pub struct Lexer<'a> {
     input: &'a str,
-    size: Cell<usize>, // ARCHER: I recently learned how to use Cell, and it lets u make mutable vars inside an immutable struct
+    size: Cell<usize>,
     location: Cell<usize>,
 }
 
@@ -57,8 +57,6 @@ impl<'a> Lexer<'a> {
 
     /// Read the next token
     ///
-    /// ARCHER: Theres a lot missing here, so you should take a look at this one
-    /// We're missing feature like keywords and line completions
     pub fn next_token(&self) -> token::Token {
         // Skip whitespace
         while self.peek().is_whitespace() {
@@ -129,7 +127,6 @@ impl<'a> Lexer<'a> {
                     return token::Token::InvalidLit(ch_literal);
                 } else if ch_literal.chars().count() < 3 {
                     return token::Token::InvalidLit(ch_literal);
-
                 }
                 token::Token::Char(ch_literal.chars().nth(1).unwrap())
             }
@@ -138,34 +135,48 @@ impl<'a> Lexer<'a> {
                 if ch.is_alphabetic() {
                     let ident: String = self.read_identifier();
                     //checks if the token is a keyword
-                    if ident == "print" {
-                        return token::Token::Print;
-                    } else if ident == "let" {
-                        return token::Token::Let;
-                    } else if ident == "if" {
-                        return token::Token::If;
-                    } else if ident == "then" {
-                        return token::Token::Then;
-                    } else if ident == "else" {
-                        return token::Token::Else;
-                    } else if ident == "for" {
-                        return token::Token::For;
-                    } else if ident == "to" {
-                        return token::Token::To;
-                    } else if ident == "next" {
-                        return token::Token::Next;
-                    } else if ident == "goto" {
-                        return token::Token::Goto;
-                    } else if ident == "gosub" {
-                        return token::Token::Gosub;
-                    } else if ident == "return" {
-                        return token::Token::Return;
-                    } else if ident == "end" {
-                        return token::Token::End;
-                    } else if ident == "rem" {
-                        return token::Token::Rem;
+                    match ident.as_str() {
+                        "print" => {
+                            return token::Token::Print;
+                        }
+                        "let" => {
+                            return token::Token::Let;
+                        }
+                        "if" => {
+                            return token::Token::If;
+                        }
+                        "then" => {
+                            return token::Token::Then;
+                        }
+                        "else" => {
+                            return token::Token::Else;
+                        }
+                        "for" => {
+                            return token::Token::For;
+                        }
+                        "to" => {
+                            return token::Token::To;
+                        }
+                        "next" => {
+                            return token::Token::Next;
+                        }
+                        "goto" => {
+                            return token::Token::Goto;
+                        }
+                        "gosub" => {
+                            return token::Token::Gosub;
+                        }
+                        "return" => {
+                            return token::Token::Return;
+                        }
+                        "end" => {
+                            return token::Token::End;
+                        }
+                        "rem" => {
+                            return token::Token::Rem;
+                        }
+                        _ => token::Token::Identifier(ident),
                     }
-                    token::Token::Identifier(ident)
                 } else if ch.is_numeric() {
                     let num = self.read_number();
                     token::Token::Integer(num) // ARCHER: For now we'll just support integers, you should fix this
@@ -344,8 +355,7 @@ mod test {
     #[test]
     #[timeout(100)]
     fn test_invalid_num() {
-        let lex: Lexer<'_> =
-            Lexer::new("65e");
+        let lex: Lexer<'_> = Lexer::new("65e");
         let tokens: Vec<token::Token> = lex.parse_tokens();
 
         assert_eq!(tokens[0], token::Token::Integer(65));
