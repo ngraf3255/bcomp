@@ -134,45 +134,19 @@ impl<'a> Lexer<'a> {
                     let ident: String = self.read_identifier();
                     //checks if the token is a keyword
                     match ident.as_str() {
-                        "print" => {
-                            token::Token::Print
-                        }
-                        "let" => {
-                            token::Token::Let
-                        }
-                        "if" => {
-                            token::Token::If
-                        }
-                        "then" => {
-                            token::Token::Then
-                        }
-                        "else" => {
-                            token::Token::Else
-                        }
-                        "for" => {
-                            token::Token::For
-                        }
-                        "to" => {
-                            token::Token::To
-                        }
-                        "next" => {
-                            token::Token::Next
-                        }
-                        "goto" => {
-                            token::Token::Goto
-                        }
-                        "gosub" => {
-                            token::Token::Gosub
-                        }
-                        "return" => {
-                            token::Token::Return
-                        }
-                        "end" => {
-                            token::Token::End
-                        }
-                        "rem" => {
-                            token::Token::Rem
-                        }
+                        "print" => token::Token::Print,
+                        "let" => token::Token::Let,
+                        "if" => token::Token::If,
+                        "then" => token::Token::Then,
+                        "else" => token::Token::Else,
+                        "for" => token::Token::For,
+                        "to" => token::Token::To,
+                        "next" => token::Token::Next,
+                        "goto" => token::Token::Goto,
+                        "gosub" => token::Token::Gosub,
+                        "return" => token::Token::Return,
+                        "end" => token::Token::End,
+                        "rem" => token::Token::Rem,
                         _ => token::Token::Identifier(ident),
                     }
                 } else if ch.is_numeric() {
