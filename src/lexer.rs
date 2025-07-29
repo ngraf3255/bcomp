@@ -135,43 +135,43 @@ impl<'a> Lexer<'a> {
                     //checks if the token is a keyword
                     match ident.as_str() {
                         "print" => {
-                            return token::Token::Print;
+                            token::Token::Print
                         }
                         "let" => {
-                            return token::Token::Let;
+                            token::Token::Let
                         }
                         "if" => {
-                            return token::Token::If;
+                            token::Token::If
                         }
                         "then" => {
-                            return token::Token::Then;
+                            token::Token::Then
                         }
                         "else" => {
-                            return token::Token::Else;
+                            token::Token::Else
                         }
                         "for" => {
-                            return token::Token::For;
+                            token::Token::For
                         }
                         "to" => {
-                            return token::Token::To;
+                            token::Token::To
                         }
                         "next" => {
-                            return token::Token::Next;
+                            token::Token::Next
                         }
                         "goto" => {
-                            return token::Token::Goto;
+                            token::Token::Goto
                         }
                         "gosub" => {
-                            return token::Token::Gosub;
+                            token::Token::Gosub
                         }
                         "return" => {
-                            return token::Token::Return;
+                            token::Token::Return
                         }
                         "end" => {
-                            return token::Token::End;
+                            token::Token::End
                         }
                         "rem" => {
-                            return token::Token::Rem;
+                            token::Token::Rem
                         }
                         _ => token::Token::Identifier(ident),
                     }
