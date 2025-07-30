@@ -7,7 +7,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     container:
-      image: ngraf3/rust1.88-llvm19:latest
+      image: ngraf3/rust1.88-llvm18:latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -25,7 +25,7 @@ jobs:
     needs: [lint]
     runs-on: ubuntu-latest
     container:
-      image: ngraf3/rust1.88-llvm19:latest
+      image: ngraf3/rust1.88-llvm18:latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4

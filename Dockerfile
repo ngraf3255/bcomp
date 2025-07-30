@@ -2,10 +2,6 @@ FROM rust:1.88
 
 # Installs clippy and llvm18 onto a new image
 
-RUN add-apt-repository -y "deb http://apt.llvm.org/unstable/ llvm-toolchain-18 main" || true \
-    add-apt-repository -y "deb-src http://apt.llvm.org/unstable/ llvm-toolchain-18 main" || true \
-    apt-get update -y
-
 RUN apt-get update && \
     apt-get install -y wget gnupg lsb-release software-properties-common && \
     bash -c "$(wget -O - https://apt.llvm.org/llvm.sh && chmod +x llvm.sh && ./llvm.sh 18)" && \

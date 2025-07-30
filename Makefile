@@ -1,4 +1,4 @@
-IMAGE_NAME = ngraf3/rust1.88-llvm19:latest
+IMAGE_NAME = ngraf3/rust1.88-llvm18:latest
 CONTAINER_NAME = bcomp-test-container
 
 .PHONY: build-image test clean
