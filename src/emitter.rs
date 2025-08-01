@@ -74,7 +74,7 @@ enum Func {
 }
 pub struct Node {
     construct: Construct,
-    children: Vec<Box<Node>>,
+    children: Vec<Node>,
 }
 
 #[derive(Debug)]
@@ -84,7 +84,7 @@ pub struct CodeGen<'a, 'ctx> {
     pub builder: &'a Builder<'ctx>,
 }
 
-impl<'a> Node {
+impl Node {
     pub fn new_constant(val: f64) -> Self {
         Self {
             construct: Construct::Expression(Expr::Number(val)),
@@ -102,11 +102,11 @@ impl<'a> Node {
     pub fn new_add(node1: Node, node2: Node) -> Self {
         Self {
             construct: Construct::Expression(Expr::Operator(Op::Add)),
-            children: vec![Box::new(node1), Box::new(node2)],
+            children: vec![node1, node2],
         }
     }
 
-    pub fn new_call(function: String, args: Vec<Box<Node>>) -> Self {
+    pub fn new_call(function: String, args: Vec<Node>) -> Self {
         Self {
             construct: Construct::Expression(Expr::Call(function)),
             children: args,
@@ -121,11 +121,11 @@ impl<'a> Node {
                 precedence: 0,
             }),
             children: vec![
-                Box::new(entry_point),
-                Box::new(Self {
+                entry_point,
+                Self {
                     construct: Construct::Function(Func::Termination),
                     children: vec![],
-                }),
+                },
             ],
         }
     }
@@ -133,7 +133,7 @@ impl<'a> Node {
     pub fn print(&self) {
         println!("{:?}", self.construct);
         for node in &self.children {
-            print!("{:?}\t", (*node).construct);
+            print!("{:?}\t", node.construct);
         }
     }
 
@@ -148,14 +148,14 @@ impl<'a, 'ctx> CodeGen<'a, 'ctx> {
         let mut expression = f64_type.const_float(0.0);
 
         match &node.construct {
-            Construct::Function(func) => self.gen_function(&func, expression),
+            Construct::Function(func) => self.gen_function(func, expression),
             Construct::Expression(_expr) => panic!("Main function not added"),
         }
 
         for node in node.children {
             match &node.construct {
-                Construct::Function(func) => self.gen_function(&func, expression),
-                Construct::Expression(expr) => expression = self.gen_expression(&expr, &node),
+                Construct::Function(func) => self.gen_function(func, expression),
+                Construct::Expression(expr) => expression = self.gen_expression(expr, &node),
             }
         }
     }
@@ -199,13 +199,13 @@ impl<'a, 'ctx> CodeGen<'a, 'ctx> {
         f64_type.const_float(node.constant_val())
     }
 
-    fn gen_literal(&'a self, string: &String) -> GlobalValue<'a> {
+    fn gen_literal(&'a self, string: &str) -> GlobalValue<'a> {
         self.builder
             .build_global_string_ptr(string, "format_str")
             .unwrap()
     }
 
-    fn gen_call(&'a self, func: &String, node: &Node) -> FloatValue<'a> {
+    fn gen_call(&'a self, func: &str, node: &Node) -> FloatValue<'a> {
         let mut args = Vec::new();
         for node in &node.children {
             args.push(
@@ -236,11 +236,11 @@ impl<'a, 'ctx> CodeGen<'a, 'ctx> {
     fn gen_operation(&'a self, operation: &Op, node: &Node) -> FloatValue<'a> {
         match operation {
             Op::Add => {
-                let val1 = self
-                    .gen_expression((*node.children[0]).construct.val_expr(), &*node.children[0]);
+                let val1 =
+                    self.gen_expression(node.children[0].construct.val_expr(), &node.children[0]);
 
-                let val2 = self
-                    .gen_expression((*node.children[1]).construct.val_expr(), &*node.children[1]);
+                let val2 =
+                    self.gen_expression(node.children[1].construct.val_expr(), &node.children[1]);
 
                 match self.builder.build_float_add(val1, val2, "Constant") {
                     Ok(data) => data,
@@ -271,7 +271,7 @@ impl<'a, 'ctx> CodeGen<'a, 'ctx> {
 
         generator.codegen(main);
 
-        let _ = module.print_to_stderr();
+        module.print_to_stderr();
         let _ = module.print_to_file("output/test.txt");
     }
 }
@@ -298,9 +298,9 @@ mod test {
         let n7 = Node::new_add(n5, n6);
 
         let arguments = vec![
-            Box::new(Node::new_literal("hello world\nhows it swinging?\ncan you guess the number im thinking: %f\nhow about now%f\n".to_string())),
-            Box::new(Node::new_constant(99.0)),
-            Box::new(Node::new_constant(42.398))
+            Node::new_literal("hello world\nhows it swinging?\ncan you guess the number im thinking: %f\nhow about now%f\n".to_string()),
+            Node::new_constant(99.0),
+            Node::new_constant(42.398)
         ];
 
         let n8 = Node::new_call("printf".to_string(), arguments);
