@@ -60,4 +60,3 @@ By default, with any changes to the dockerfile, once they have been merged to ma
 
 - Use the issue tracker to report bugs or request features.
 - Provide as much detail as possible.
-
