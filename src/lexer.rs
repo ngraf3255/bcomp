@@ -13,7 +13,6 @@ pub mod token;
 /// We need a lifetime for the input string.
 /// I wonder if it would be better to create a shared reference the main program is responsible for deleting
 /// Maybe with like RC<str> or something
-#[allow(dead_code)]
 pub struct Lexer<'a> {
     input: &'a str,
     size: Cell<usize>,
@@ -229,8 +228,6 @@ mod test {
     #[test]
     #[timeout(100)]
     fn test_next_token() {
-        // ARCHER: We'll probably want to flesh out this testcase a lot more as we expand the tokens
-        // Even now theres a lot more we can add
         let lex: Lexer<'_> = Lexer::new("ALPHA + GAMMA");
 
         assert_eq!(
@@ -250,8 +247,6 @@ mod test {
         let lex: Lexer<'_> = Lexer::new("ALPHA + GAMMA");
         let tokens: Vec<token::Token> = lex.parse_tokens();
 
-        // ARCHER: We should probably add some guards to make sure our indexing never fails here
-        // Not a big fan of just using constants like this
         assert_eq!(tokens[0], token::Token::Identifier("ALPHA".to_string()));
         assert_eq!(tokens[1], token::Token::Plus);
         assert_eq!(tokens[2], token::Token::Identifier("GAMMA".to_string()));
@@ -332,5 +327,17 @@ mod test {
 
         assert_eq!(tokens[0], token::Token::Integer(65));
         assert_eq!(tokens[1], token::Token::Identifier("e".to_string()));
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn lex_example_code() {
+        let lex: Lexer<'_> = Lexer::new("1;\n2;");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::Integer(1));
+        assert_eq!(tokens[1], token::Token::Semicolon);
+        assert_eq!(tokens[2], token::Token::Integer(2));
+        assert_eq!(tokens[3], token::Token::Semicolon);
     }
 }

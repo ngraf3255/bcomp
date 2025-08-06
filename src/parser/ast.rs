@@ -11,7 +11,7 @@ pub struct ASTStatement {
 }
 
 pub enum ASTExpressionKind {
-    Statement(ASTStatement),
+    Number(i64),
 }
 
 pub struct ASTExpression {

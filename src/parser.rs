@@ -3,15 +3,7 @@
 //! This is one of the harder modules to create as I am not familiar with it at all
 //! Do not be afraid to modify any of the strucutre I have laid out here
 use crate::lexer::token;
-
-#[derive(Debug)]
-#[allow(dead_code)]
-pub enum AstNode {
-    Program(Vec<AstNode>),
-    Statement(Box<AstNode>),
-    Expression(Box<AstNode>),
-    // Add more AST node variants as needed
-}
+mod ast;
 
 #[allow(dead_code)]
 pub struct Parser {
