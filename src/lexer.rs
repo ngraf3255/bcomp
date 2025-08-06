@@ -70,6 +70,10 @@ impl<'a> Lexer<'a> {
 
         match ch {
             // Example: single-character tokens
+            ';' => {
+                self.read_char();
+                token::Token::Semicolon
+            }
             '+' => {
                 self.read_char();
                 token::Token::Plus
