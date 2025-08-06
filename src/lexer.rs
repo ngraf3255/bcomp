@@ -70,6 +70,10 @@ impl<'a> Lexer<'a> {
 
         match ch {
             // Example: single-character tokens
+            ';' => {
+                self.read_char();
+                token::Token::Semicolon
+            }
             '+' => {
                 self.read_char();
                 token::Token::Plus
@@ -332,5 +336,17 @@ mod test {
 
         assert_eq!(tokens[0], token::Token::Integer(65));
         assert_eq!(tokens[1], token::Token::Identifier("e".to_string()));
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn lex_example_code() {
+        let lex: Lexer<'_> = Lexer::new("1;\n2;");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::Integer(1));
+        assert_eq!(tokens[1], token::Token::Semicolon);
+        assert_eq!(tokens[2], token::Token::Integer(2));
+        assert_eq!(tokens[3], token::Token::Semicolon);
     }
 }
