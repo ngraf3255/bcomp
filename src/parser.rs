@@ -4,7 +4,7 @@
 //! Do not be afraid to modify any of the strucutre I have laid out here
 use crate::{
     lexer::token::{self, Token},
-    parser::ast::ASTStatement,
+    parser::ast::{ASTExpression, ASTStatement},
 };
 pub mod ast;
 
@@ -25,6 +25,16 @@ impl Parser {
 
     pub fn next_statement(&mut self) -> Option<ASTStatement> {
         return self.parse_statement();
+    }
+
+    fn parse_statement(&mut self) -> Option<ASTStatement> {
+        let token = self.current()?;
+        let expr = self.parse_expression()?;
+        return Some(ASTStatement::expression(expr));
+    }
+
+    fn parse_expression(&mut self) -> Option<ASTExpression> {
+        let token = self.current();
     }
 
     pub fn peek(&self, offset: usize) -> Option<Token> {
