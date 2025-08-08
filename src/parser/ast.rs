@@ -58,6 +58,11 @@ impl AST {
             visitor.visit_statement(statement);
         }
     }
+
+    pub fn visualize(&self) -> () {
+        let mut printer = ASTPrinter { indent: 0 };
+        self.visit(&mut printer);
+    }
 }
 
 trait ASTVisitor {
@@ -82,8 +87,47 @@ pub struct ASTPrinter {
     indent: usize,
 }
 
+const INDENT_LEVEL: usize = 2;
 impl ASTVisitor for ASTPrinter {
     fn visit_number(&mut self, number: &ASTNumberExpression) {
-        println!("{}{}", " ".repeat(self.indent), number.number)
+        self.print_with_indent(&format!("Number: {}", number.number));
+    }
+
+    fn visit_statement(&mut self, statement: &ASTStatement) {
+        self.print_with_indent("Statement");
+        self.indent += INDENT_LEVEL;
+        ASTVisitor::visit_statement(self, statement);
+        self.indent -= INDENT_LEVEL;
+    }
+
+    fn visit_expression(&mut self, expression: &ASTExpression) {
+        self.print_with_indent("Expression");
+        self.indent += INDENT_LEVEL;
+        ASTVisitor::visit_expression(self, expression);
+        self.indent -= INDENT_LEVEL;
+    }
+}
+
+impl ASTPrinter {
+    fn print_with_indent(&mut self, text: &str) {
+        println!("{}{}", " ".repeat(indent), text);
+    }
+}
+
+mod test {
+    use crate::parser::{
+        self, Parser,
+        ast::{AST, ASTStatement},
+    };
+
+    #[test]
+    #[timeout(100)]
+    fn test_basic_output() {
+        let mut ast = AST::new();
+        let mut parser = Parser::from_input("2");
+        while let Some(stmt) = parser.next_statement() {
+            ast.add_statement(stmt);
+        }
+        ast.visualize();
     }
 }

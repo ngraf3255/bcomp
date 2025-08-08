@@ -3,7 +3,10 @@
 //! This is one of the harder modules to create as I am not familiar with it at all
 //! Do not be afraid to modify any of the strucutre I have laid out here
 use crate::{
-    lexer::token::{self, Token},
+    lexer::{
+        Lexer,
+        token::{self, Token},
+    },
     parser::ast::{ASTExpression, ASTStatement},
 };
 pub mod ast;
@@ -16,8 +19,27 @@ pub struct Parser {
 
 #[allow(dead_code)]
 impl Parser {
-    pub fn new(tokens: Vec<token::Token>) -> Self {
+    pub fn new() -> Self {
         Parser {
+            tokens: Vec::new(),
+            position: 0,
+        }
+    }
+
+    pub fn from_tokens(tokens: Vec<token::Token>) -> Self {
+        Self {
+            tokens,
+            position: 0,
+        }
+    }
+
+    pub fn from_input(input: &str) -> Self {
+        let mut lexer = Lexer::new(input);
+        let mut tokens: Vec<Token> = Vec::new();
+        while let Some(token) = lexer.next_token() {
+            tokens.push(token);
+        }
+        Self {
             tokens,
             position: 0,
         }
