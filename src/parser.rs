@@ -35,6 +35,10 @@ impl Parser {
 
     fn parse_expression(&mut self) -> Option<ASTExpression> {
         let token = self.current();
+        return match token {
+            token::Token::Integer(int) => Some(ASTExpression::Number(int)),
+            _ => None,
+        };
     }
 
     pub fn peek(&self, offset: usize) -> Option<Token> {

@@ -11,7 +11,11 @@ pub struct ASTStatement {
 }
 
 pub enum ASTExpressionKind {
-    Number(i64),
+    Number(ASTNumberExpression),
+}
+
+pub struct ASTNumberExpression {
+    number: i64,
 }
 
 pub struct ASTExpression {
@@ -34,6 +38,52 @@ impl ASTExpression {
     }
 
     pub fn number(number: i64) -> Self {
-        ASTExpression::new(ASTExpressionKind::Number(number))
+        ASTExpression::new(ASTExpressionKind::Number(ASTExpressionNumber(number)))
+    }
+}
+
+impl AST {
+    pub fn new() -> Self {
+        Self {
+            statements: Vec::new(),
+        }
+    }
+
+    pub fn add_statement(&mut self, statement: ASTStatement) {
+        self.statements.push(statement);
+    }
+
+    pub fn visit(&mut self, visitor: &mut dyn ASTVisitor) {
+        for statement in &self.statements {
+            visitor.visit_statement(statement);
+        }
+    }
+}
+
+trait ASTVisitor {
+    fn visit_statement(&mut self, statement: &ASTStatement) {
+        match &statement.kind {
+            ASTStatementKind::Expression(expr) => {
+                self.visit_expression(expr);
+            }
+        }
+    }
+    fn visit_expression(&mut self, expression: &ASTExpression) {
+        match &expression.kind {
+            ASTExpressionKind::Number(num) => {
+                self.visit_number(num);
+            }
+        }
+    }
+    fn visit_number(&mut self, number: &ASTExpression);
+}
+
+pub struct ASTPrinter {
+    indent: usize,
+}
+
+impl ASTVisitor for ASTPrinter {
+    fn visit_number(&mut self, number: &ASTNumberExpression) {
+        println!("{}{}", " ".repeat(self.indent), number.number)
     }
 }
