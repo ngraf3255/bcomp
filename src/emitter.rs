@@ -1,7 +1,6 @@
 //! The emitter for turning the abstract syntax tree into LLVM IR
 
 // Temp used for the emitter placeholder
-use crate::parser;
 use std::marker::PhantomData;
 
 /// The emiter structure, including a lifetime.
@@ -17,5 +16,4 @@ impl<'ctx> Emitter<'ctx> {
     pub fn new(module_name: &str) -> Self {
         unimplemented!()
     }
-
 }

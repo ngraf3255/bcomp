@@ -34,9 +34,9 @@ impl Parser {
     }
 
     pub fn from_input(input: &str) -> Self {
-        let mut lexer = Lexer::new(input);
+        let lexer = Lexer::new(input);
         let mut tokens: Vec<Token> = Vec::new();
-        while let Some(token) = lexer.next_token() {
+        while let Some(token) = Some(lexer.next_token()) {
             tokens.push(token);
         }
         Self {
@@ -50,7 +50,7 @@ impl Parser {
     }
 
     fn parse_statement(&mut self) -> Option<ASTStatement> {
-        let token = self.current()?;
+        //let token = self.current()?;
         let expr = self.parse_expression()?;
         return Some(ASTStatement::expression(expr));
     }
@@ -58,13 +58,13 @@ impl Parser {
     fn parse_expression(&mut self) -> Option<ASTExpression> {
         let token = self.current();
         return match token {
-            token::Token::Integer(int) => Some(ASTExpression::Number(int)),
+            Some(token::Token::Integer(int)) => Some(ASTExpression::number(int)),
             _ => None,
         };
     }
 
     pub fn peek(&self, offset: usize) -> Option<Token> {
-        self.tokens.get(self.position + offset)
+        self.tokens.get(self.position + offset).cloned()
     }
 
     fn current(&self) -> Option<Token> {

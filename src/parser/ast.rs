@@ -23,7 +23,7 @@ pub struct ASTExpression {
 }
 
 impl ASTStatement {
-    pub fn new(kind: ASTSTatementKind) -> Self {
+    pub fn new(kind: ASTStatementKind) -> Self {
         ASTStatement { kind }
     }
 
@@ -38,10 +38,12 @@ impl ASTExpression {
     }
 
     pub fn number(number: i64) -> Self {
-        ASTExpression::new(ASTExpressionKind::Number(ASTExpressionNumber(number)))
+        ASTExpression::new(ASTExpressionKind::Number(ASTNumberExpression { number }))
     }
 }
 
+#[allow(unused)]
+#[allow(dead_code)]
 impl AST {
     pub fn new() -> Self {
         Self {
@@ -59,13 +61,13 @@ impl AST {
         }
     }
 
-    pub fn visualize(&self) -> () {
+    pub fn visualize(&mut self) -> () {
         let mut printer = ASTPrinter { indent: 0 };
         self.visit(&mut printer);
     }
 }
 
-trait ASTVisitor {
+pub trait ASTVisitor {
     fn visit_statement(&mut self, statement: &ASTStatement) {
         match &statement.kind {
             ASTStatementKind::Expression(expr) => {
@@ -80,7 +82,7 @@ trait ASTVisitor {
             }
         }
     }
-    fn visit_number(&mut self, number: &ASTExpression);
+    fn visit_number(&mut self, number: &ASTNumberExpression);
 }
 
 pub struct ASTPrinter {
@@ -88,6 +90,7 @@ pub struct ASTPrinter {
 }
 
 const INDENT_LEVEL: usize = 2;
+#[allow(unconditional_recursion)]
 impl ASTVisitor for ASTPrinter {
     fn visit_number(&mut self, number: &ASTNumberExpression) {
         self.print_with_indent(&format!("Number: {}", number.number));
@@ -110,21 +113,19 @@ impl ASTVisitor for ASTPrinter {
 
 impl ASTPrinter {
     fn print_with_indent(&mut self, text: &str) {
-        println!("{}{}", " ".repeat(indent), text);
+        println!("{}{}", " ".repeat(self.indent), text);
     }
 }
 
 mod test {
-    use crate::parser::{
-        self, Parser,
-        ast::{AST, ASTStatement},
-    };
+    use crate::parser::{Parser, ast::AST};
+    use ntest::timeout;
 
     #[test]
     #[timeout(100)]
     fn test_basic_output() {
-        let mut ast = AST::new();
-        let mut parser = Parser::from_input("2");
+        let mut ast: AST = AST::new();
+        let mut parser: Parser = Parser::from_input("2");
         while let Some(stmt) = parser.next_statement() {
             ast.add_statement(stmt);
         }

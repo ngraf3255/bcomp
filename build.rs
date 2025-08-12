@@ -28,8 +28,14 @@ fn main() {
         .file("src/emitter/llvm.cpp")
         .cpp(true)
         .include(&include)
+        .flag("-Wno-unused-parameter")
+        .flag("-Wno-unused-local-typedefs")
+        .flag("-Wno-sign-compare")
+        .flag("-Wno-missing-field-initializers")
+        .flag("-Wno-cast-function-type")
+        .flag("-Wno-unknown-pragmas")
         .compile("llvm_emitter");
-
+    
     println!("cargo:rerun-if-changed=src/emitter/llvm.cpp");
     println!("cargo:rustc-link-lib=dylib=LLVMCore");
     println!("cargo:rustc-link-search=native={libdir}");
