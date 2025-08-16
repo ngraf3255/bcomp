@@ -7,9 +7,7 @@ use crate::{
         Lexer,
         token::{self, Token},
     },
-    parser::ast::{
-        ASTBinaryOperator, ASTBinaryOperatorKind, ASTExpression, ASTNumberExpression, ASTStatement,
-    },
+    parser::ast::{ASTBinaryOperator, ASTBinaryOperatorKind, ASTExpression, ASTStatement},
 };
 pub mod ast;
 
@@ -57,13 +55,17 @@ impl Parser {
         return Some(ASTStatement::expression(expr));
     }
 
-    fn parse_expression(&mut self) -> Option<ASTExpression> {}
+    fn parse_expression(&mut self) -> Option<ASTExpression> {
+        return self.parse_binary_expression(0);
+    }
 
     fn parse_binary_expression(&mut self, precedence: u8) -> Option<ASTExpression> {
-        let left = self.parse_primary_expression()?;
-        let operator = self.parse_binary_operator();
-        while let Some(operator_precedence) = self.map(|operator| operator.precedence()) {
-            let operator = self.current();
+        let mut left = self.parse_primary_expression()?;
+        while let Some(operator) = self.parse_binary_operator() {
+            let operator_precedence = operator.precedence();
+            if operator_precedence < precedence {
+                break;
+            }
             let right: ASTExpression = self.parse_binary_expression(operator_precedence)?;
             left = ASTExpression::binary(operator, left, right);
         }

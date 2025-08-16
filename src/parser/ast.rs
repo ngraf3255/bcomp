@@ -101,6 +101,14 @@ impl ASTExpression {
     }
 }
 
+impl From<f64> for ASTExpression {
+    fn from(value: f64) -> Self {
+        Self {
+            kind: ASTExpressionKind::Number(ASTNumberExpression { number: value }),
+        }
+    }
+}
+
 #[allow(unused)]
 #[allow(dead_code)]
 impl AST {
@@ -143,13 +151,20 @@ pub trait ASTVisitor {
             ASTExpressionKind::Number(num) => {
                 self.visit_number(&num);
             }
-            _ => panic!("IDFK"),
+            ASTExpressionKind::Binary(expr) => {
+                self.visit_binary_expression(expr);
+            }
         }
     }
     fn visit_expression(&mut self, expression: &ASTExpression) {
         self.do_visit_expression(expression);
     }
     fn visit_number(&mut self, number: &ASTNumberExpression);
+
+    fn visit_binary_expression(&mut self, binary_expression: &ASTBinaryExpression) {
+        self.visit_expression(&binary_expression.left);
+        self.visit_expression(&binary_expression.right);
+    }
 }
 
 pub struct ASTPrinter {
@@ -173,6 +188,15 @@ impl ASTVisitor for ASTPrinter {
         self.print_with_indent("Expression");
         self.indent += INDENT_LEVEL;
         ASTVisitor::do_visit_expression(self, expression);
+        self.indent -= INDENT_LEVEL;
+    }
+
+    fn visit_binary_expression(&mut self, binary_expression: &ASTBinaryExpression) {
+        self.print_with_indent("Binary Expression:");
+        self.indent += INDENT_LEVEL;
+        self.print_with_indent(&format!("Operator {:?}", binary_expression.operator.kind));
+        self.visit_expression(&binary_expression.left);
+        self.visit_expression(&binary_expression.right);
         self.indent -= INDENT_LEVEL;
     }
 }
@@ -218,6 +242,17 @@ mod test {
     #[test]
     #[timeout(500)]
     fn test_basic_addition() {
+        // I will sacrifice a goat to get this test to work
+        /*
+                     ,,~~--___---,
+                    /            .~,
+              /  _,~             )
+             (_-(~)   ~, ),,,(  /'
+              Z6  .~`' ||     \ |
+              /_,/     ||      ||
+        ~~~~~~~~~~~~~~~W`~~~~~~W`~~~~~~~~~
+         */
+
         let mut ast: AST = AST::new();
         let mut lexer: Lexer = Lexer::new("22 + 22");
         let mut tokens: Vec<token::Token> = lexer.parse_tokens();
@@ -227,6 +262,22 @@ mod test {
         }
         ast.visualize();
 
-        assert_eq!(0, 1);
+        assert_eq!(
+            ast,
+            AST {
+                statements: vec![ASTStatement {
+                    kind: ASTStatementKind::Expression(ASTExpression {
+                        kind: ASTExpressionKind::Binary(ASTBinaryExpression {
+                            left: Box::new(22.0.into()),
+                            operator: ASTBinaryOperator {
+                                kind: ASTBinaryOperatorKind::Divide,
+                                token: Token::Plus
+                            },
+                            right: Box::new(22.0.into())
+                        })
+                    })
+                }]
+            }
+        );
     }
 }

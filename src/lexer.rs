@@ -356,6 +356,9 @@ mod test {
         let tokens: Vec<token::Token> = lex.parse_tokens();
 
         assert_eq!(tokens[0], token::Token::Print);
-        assert_eq!(tokens[1], token::Token::String("Hello World".to_string()));
+        assert_eq!(
+            tokens[1],
+            token::Token::String("\"HELLO WORLD\"".to_string())
+        );
     }
 }
