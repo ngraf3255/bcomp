@@ -344,4 +344,18 @@ mod test {
         assert_eq!(tokens[2], token::Token::Integer(2));
         assert_eq!(tokens[3], token::Token::Semicolon);
     }
+
+    #[test]
+    #[timeout(100)]
+    fn test_print() {
+        let file_path = "./input/print.bsc";
+
+        // Attempt to read the file contents into a String
+        let contents = std::fs::read_to_string(file_path).unwrap();
+        let lex: Lexer<'_> = Lexer::new(&contents);
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::Print);
+        assert_eq!(tokens[1], token::Token::String("Hello World".to_string()));
+    }
 }

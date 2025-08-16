@@ -7,7 +7,9 @@ use crate::{
         Lexer,
         token::{self, Token},
     },
-    parser::ast::{ASTExpression, ASTNumberExpression, ASTPlusExpression, ASTStatement},
+    parser::ast::{
+        ASTBinaryOperator, ASTBinaryOperatorKind, ASTExpression, ASTNumberExpression, ASTStatement,
+    },
 };
 pub mod ast;
 
@@ -55,28 +57,34 @@ impl Parser {
         return Some(ASTStatement::expression(expr));
     }
 
-    fn parse_expression(&mut self) -> Option<ASTExpression> {
-        let token: Token = self.current()?;
+    fn parse_expression(&mut self) -> Option<ASTExpression> {}
 
-        // Look ahead to see if this is part of a plus
-        if self.position < self.tokens.len() - 2 {
-            let next_token: Token = self.peek(1)?;
-            match next_token {
-                token::Token::Plus => {
-                    let op_two: Token = self.peek(2)?;
-                    self.position += 3;
-                    return Some(ASTExpression::plus(
-                        ASTNumberExpression::from(token.get_number()),
-                        ASTNumberExpression::from(op_two.get_number()),
-                    ));
-                }
-                token::Token::Minus => {
-                    panic!()
-                }
-                _ => {}
-            };
+    fn parse_binary_expression(&mut self, precedence: u8) -> Option<ASTExpression> {
+        let left = self.parse_primary_expression()?;
+        let operator = self.parse_binary_operator();
+        while let Some(operator_precedence) = self.map(|operator| operator.precedence()) {
+            let operator = self.current();
+            let right: ASTExpression = self.parse_binary_expression(operator_precedence)?;
+            left = ASTExpression::binary(operator, left, right);
         }
 
+        return Some(left);
+    }
+
+    fn parse_binary_operator(&mut self) -> Option<ASTBinaryOperator> {
+        let token: Token = self.current()?;
+        let kind: Option<ASTBinaryOperatorKind> = match token {
+            token::Token::Plus => Some(ASTBinaryOperatorKind::Plus),
+            token::Token::Minus => Some(ASTBinaryOperatorKind::Minus),
+            token::Token::Asterisk => Some(ASTBinaryOperatorKind::Mult),
+            token::Token::Slash => Some(ASTBinaryOperatorKind::Divide),
+            _ => None,
+        };
+        return kind.map(|kind: ASTBinaryOperatorKind| ASTBinaryOperator::new(kind, token.clone()));
+    }
+
+    fn parse_primary_expression(&mut self) -> Option<ASTExpression> {
+        let token: Token = self.current()?;
         // match basic expression types
         match token {
             token::Token::Integer(int) => {

@@ -1,3 +1,5 @@
+use crate::lexer::token::Token;
+
 #[derive(Debug, PartialEq)]
 pub struct AST {
     pub statements: Vec<ASTStatement>,
@@ -16,10 +18,43 @@ pub struct ASTStatement {
 #[derive(Debug, PartialEq)]
 pub enum ASTExpressionKind {
     Number(ASTNumberExpression),
-    Plus(ASTOpExpression),
-    Minus(ASTOpExpression),
-    Asterisk(ASTOpExpression),
-    Slash(ASTOpExpression),
+    Binary(ASTBinaryExpression),
+}
+
+#[derive(Debug, PartialEq)]
+pub struct ASTBinaryExpression {
+    left: Box<ASTExpression>,
+    operator: ASTBinaryOperator,
+    right: Box<ASTExpression>,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct ASTBinaryOperator {
+    kind: ASTBinaryOperatorKind,
+    token: Token,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum ASTBinaryOperatorKind {
+    Plus,
+    Minus,
+    Mult,
+    Divide,
+}
+
+impl ASTBinaryOperator {
+    pub fn new(kind: ASTBinaryOperatorKind, token: Token) -> Self {
+        ASTBinaryOperator { kind, token }
+    }
+
+    pub fn precedence(&self) -> u8 {
+        match self.kind {
+            ASTBinaryOperatorKind::Plus => 1,
+            ASTBinaryOperatorKind::Minus => 1,
+            ASTBinaryOperatorKind::Divide => 2,
+            ASTBinaryOperatorKind::Mult => 2,
+        }
+    }
 }
 
 #[derive(Debug, PartialEq)]
@@ -27,20 +62,6 @@ pub struct ASTNumberExpression {
     number: f64,
 }
 
-#[derive(Debug, PartialEq)]
-pub struct ASTOpExpression {
-    kind: ASTOpExpressionKind,
-    operand_one: ASTExpression,
-    operand_two: ASTExpression,
-}
-
-#[derive(Debug, PartialEq)]
-pub enum ASTOpExpressionKind {
-    Plus,
-    Minus,
-    Mult,
-    Divide,
-}
 impl From<f64> for ASTNumberExpression {
     fn from(value: f64) -> Self {
         ASTNumberExpression { number: value }
@@ -70,40 +91,13 @@ impl ASTExpression {
     pub fn number(number: f64) -> Self {
         ASTExpression::new(ASTExpressionKind::Number(ASTNumberExpression { number }))
     }
-}
 
-impl ASTOpExpression {
-    pub fn plus(term_one: ASTExpression, term_two: ASTExpression) -> Self {
-        ASTOpExpression {
-            kind: ASTOpExpressionKind::Plus,
-            operand_one: term_one,
-            operand_two: term_two,
-        }
-    }
-    pub fn minus(term_one: ASTExpression, term_two: ASTExpression) -> Self {
-        ASTOpExpression {
-            kind: ASTOpExpressionKind::Minus,
-            operand_one: term_one,
-            operand_two: term_two,
-        }
-    }
-    pub fn mult(term_one: ASTExpression, term_two: ASTExpression) -> Self {
-        ASTOpExpression {
-            kind: ASTOpExpressionKind::Mult,
-            operand_one: term_one,
-            operand_two: term_two,
-        }
-    }
-    pub fn divide(term_one: ASTExpression, term_two: ASTExpression) -> Self {
-        ASTOpExpression {
-            kind: ASTOpExpressionKind::Divide,
-            operand_one: term_one,
-            operand_two: term_two,
-        }
-    }
-
-    pub fn get_operands(&self) -> (ASTExpression, ASTExpression) {
-        return (self.operand_one, self.operand_two);
+    pub fn binary(operator: ASTBinaryOperator, left: ASTExpression, right: ASTExpression) -> Self {
+        ASTExpression::new(ASTExpressionKind::Binary(ASTBinaryExpression {
+            left: Box::new(left),
+            operator,
+            right: Box::new(right),
+        }))
     }
 }
 
@@ -140,6 +134,7 @@ pub trait ASTVisitor {
             }
         }
     }
+
     fn visit_statement(&mut self, statement: &ASTStatement) {
         self.do_visit_statement(statement);
     }
@@ -155,7 +150,6 @@ pub trait ASTVisitor {
         self.do_visit_expression(expression);
     }
     fn visit_number(&mut self, number: &ASTNumberExpression);
-    fn visit_operator(&mut self, op: &ASTOpExpression);
 }
 
 pub struct ASTPrinter {
@@ -179,14 +173,6 @@ impl ASTVisitor for ASTPrinter {
         self.print_with_indent("Expression");
         self.indent += INDENT_LEVEL;
         ASTVisitor::do_visit_expression(self, expression);
-        self.indent -= INDENT_LEVEL;
-    }
-
-    fn visit_operator(&mut self, operator: &ASTOpExpression) {
-        self.print_with_indent("Expression: +");
-        self.indent += INDENT_LEVEL;
-        self.visit_number(term_one);
-        self.visit_number(term_two);
         self.indent -= INDENT_LEVEL;
     }
 }
@@ -213,7 +199,6 @@ mod test {
         let mut tokens: Vec<token::Token> = lexer.parse_tokens();
         let mut parser: Parser = Parser::from_tokens(tokens);
         while let Some(stmt) = parser.next_statement() {
-            println!("HI");
             ast.add_statement(stmt);
         }
         ast.visualize();
