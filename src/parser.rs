@@ -46,22 +46,23 @@ impl Parser {
     }
 
     pub fn next_statement(&mut self) -> Option<ASTStatement> {
-        return self.parse_statement();
+        self.parse_statement()
     }
 
     fn parse_statement(&mut self) -> Option<ASTStatement> {
         //let token = self.current()?;
         let expr = self.parse_expression()?;
-        return Some(ASTStatement::expression(expr));
+        Some(ASTStatement::expression(expr))
     }
 
     fn parse_expression(&mut self) -> Option<ASTExpression> {
-        return self.parse_binary_expression(0);
+        self.parse_binary_expression(0)
     }
 
     fn parse_binary_expression(&mut self, precedence: u8) -> Option<ASTExpression> {
         let mut left = self.parse_primary_expression()?;
         while let Some(operator) = self.parse_binary_operator() {
+            self.position += 1;
             let operator_precedence = operator.precedence();
             if operator_precedence < precedence {
                 break;
@@ -70,7 +71,7 @@ impl Parser {
             left = ASTExpression::binary(operator, left, right);
         }
 
-        return Some(left);
+        Some(left)
     }
 
     fn parse_binary_operator(&mut self) -> Option<ASTBinaryOperator> {
@@ -82,7 +83,7 @@ impl Parser {
             token::Token::Slash => Some(ASTBinaryOperatorKind::Divide),
             _ => None,
         };
-        return kind.map(|kind: ASTBinaryOperatorKind| ASTBinaryOperator::new(kind, token.clone()));
+        kind.map(|kind: ASTBinaryOperatorKind| ASTBinaryOperator::new(kind, token.clone()))
     }
 
     fn parse_primary_expression(&mut self) -> Option<ASTExpression> {
@@ -91,7 +92,7 @@ impl Parser {
         match token {
             token::Token::Integer(int) => {
                 self.position += 1;
-                return Some(ASTExpression::number(int as f64));
+                Some(ASTExpression::number(int as f64))
             }
             _ => None,
         }

@@ -1,6 +1,7 @@
 use crate::lexer::token::Token;
 
 #[derive(Debug, PartialEq)]
+#[allow(clippy::upper_case_acronyms)]
 pub struct AST {
     pub statements: Vec<ASTStatement>,
 }
@@ -128,7 +129,7 @@ impl AST {
         }
     }
 
-    pub fn visualize(&mut self) -> () {
+    pub fn visualize(&mut self) {
         let mut printer = ASTPrinter { indent: 0 };
         self.visit(&mut printer);
     }
@@ -149,7 +150,7 @@ pub trait ASTVisitor {
     fn do_visit_expression(&mut self, expression: &ASTExpression) {
         match &expression.kind {
             ASTExpressionKind::Number(num) => {
-                self.visit_number(&num);
+                self.visit_number(num);
             }
             ASTExpressionKind::Binary(expr) => {
                 self.visit_binary_expression(expr);
@@ -240,7 +241,6 @@ mod test {
     }
 
     #[test]
-    #[timeout(500)]
     fn test_basic_addition() {
         // I will sacrifice a goat to get this test to work
         /*
@@ -270,7 +270,7 @@ mod test {
                         kind: ASTExpressionKind::Binary(ASTBinaryExpression {
                             left: Box::new(22.0.into()),
                             operator: ASTBinaryOperator {
-                                kind: ASTBinaryOperatorKind::Divide,
+                                kind: ASTBinaryOperatorKind::Plus,
                                 token: Token::Plus
                             },
                             right: Box::new(22.0.into())

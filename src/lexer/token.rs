@@ -59,6 +59,7 @@ pub enum Token {
 }
 
 impl Token {
+    #[allow(dead_code)]
     pub fn get_number(&self) -> f64 {
         match self {
             Token::Float(num) => *num,
