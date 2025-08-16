@@ -30,7 +30,7 @@ To work with LLVM IR, you need to have LLVM installed:
     `brew install llvm`
 - For other platforms, see the [LLVM download page](https://llvm.org/).
 
-Ideally we are using llvm 19, so we can only guarantee operation with this version.
+Ideally we are using llvm 18, so we can only guarantee operation with this version.
 
 ### How to Run LLVM IR
 
@@ -49,8 +49,14 @@ Ideally we are using llvm 19, so we can only guarantee operation with this versi
 
 For more details, refer to the [LLVM documentation](https://llvm.org/docs/CommandGuide/).`
 
+## Publishing New Image to Dockerhub
+
+By default, with any changes to the dockerfile, once they have been merged to main, they will automatically be published to dockerhub using the commands:
+
+- `docker build -t ngraf3/rust1.88-llvm18:latest .`
+- `docker push ngraf3/rust1.88-llvm18:latest`
+
 ## Reporting Issues
 
 - Use the issue tracker to report bugs or request features.
 - Provide as much detail as possible.
-

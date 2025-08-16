@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 ntest = "0.9.3"
-
+inkwell = {version= "0.6.0", features = ["llvm18-1"]}
+llvm-sys = "181.2.0"
 [build-dependencies]
 cc = "1.0"
