@@ -59,23 +59,29 @@ impl Parser {
         let token: Token = self.current()?;
 
         // Look ahead to see if this is part of a plus
-        let next_token: Token = self.peek(1)?;
-        match next_token {
-            token::Token::Plus => {
-                let op_two: Token = self.peek(2)?;
-                return Some(ASTExpression::plus(
-                    ASTNumberExpression::from(token.get_number()),
-                    ASTNumberExpression::from(op_two.get_number()),
-                ));
-            }
-            _ => {}
-        };
+        if self.position < self.tokens.len() - 2 {
+            let next_token: Token = self.peek(1)?;
+            match next_token {
+                token::Token::Plus => {
+                    let op_two: Token = self.peek(2)?;
+                    self.position += 3;
+                    return Some(ASTExpression::plus(
+                        ASTNumberExpression::from(token.get_number()),
+                        ASTNumberExpression::from(op_two.get_number()),
+                    ));
+                }
+                token::Token::Minus => {
+                    panic!()
+                }
+                _ => {}
+            };
+        }
 
         // match basic expression types
         match token {
             token::Token::Integer(int) => {
-                self.position = self.position + 1;
-                Some(ASTExpression::number(int as f64))
+                self.position += 1;
+                return Some(ASTExpression::number(int as f64));
             }
             _ => None,
         }
