@@ -57,3 +57,13 @@ pub enum Token {
     // End of input
     Eof,
 }
+
+impl Token {
+    pub fn get_number(&self) -> f64 {
+        match self {
+            Token::Float(num) => *num,
+            Token::Integer(num) => (*num) as f64,
+            _ => panic!("You messed up."),
+        }
+    }
+}

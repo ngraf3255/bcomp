@@ -1,23 +1,42 @@
+#[derive(Debug, PartialEq)]
 pub struct AST {
     pub statements: Vec<ASTStatement>,
 }
 
+#[derive(Debug, PartialEq)]
 pub enum ASTStatementKind {
     Expression(ASTExpression),
 }
 
+#[derive(Debug, PartialEq)]
 pub struct ASTStatement {
     kind: ASTStatementKind,
 }
 
+#[derive(Debug, PartialEq)]
 pub enum ASTExpressionKind {
     Number(ASTNumberExpression),
+    Plus(ASTPlusExpression),
 }
 
+#[derive(Debug, PartialEq)]
 pub struct ASTNumberExpression {
-    number: i64,
+    number: f64,
 }
 
+impl From<f64> for ASTNumberExpression {
+    fn from(value: f64) -> Self {
+        ASTNumberExpression { number: value }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct ASTPlusExpression {
+    term_one: ASTNumberExpression,
+    term_two: ASTNumberExpression,
+}
+
+#[derive(Debug, PartialEq)]
 pub struct ASTExpression {
     kind: ASTExpressionKind,
 }
@@ -37,8 +56,15 @@ impl ASTExpression {
         ASTExpression { kind }
     }
 
-    pub fn number(number: i64) -> Self {
+    pub fn number(number: f64) -> Self {
         ASTExpression::new(ASTExpressionKind::Number(ASTNumberExpression { number }))
+    }
+
+    pub fn plus(term_one: ASTNumberExpression, term_two: ASTNumberExpression) -> Self {
+        ASTExpression::new(ASTExpressionKind::Plus(ASTPlusExpression {
+            term_one,
+            term_two,
+        }))
     }
 }
 
@@ -68,19 +94,29 @@ impl AST {
 }
 
 pub trait ASTVisitor {
-    fn visit_statement(&mut self, statement: &ASTStatement) {
+    fn do_visit_statement(&mut self, statement: &ASTStatement) {
         match &statement.kind {
             ASTStatementKind::Expression(expr) => {
                 self.visit_expression(expr);
             }
         }
     }
-    fn visit_expression(&mut self, expression: &ASTExpression) {
+    fn visit_statement(&mut self, statement: &ASTStatement) {
+        self.do_visit_statement(statement);
+    }
+    fn do_visit_expression(&mut self, expression: &ASTExpression) {
         match &expression.kind {
             ASTExpressionKind::Number(num) => {
                 self.visit_number(num);
             }
+            ASTExpressionKind::Plus(ASTPlusExpression { term_one, term_two }) => {
+                self.visit_number(term_one);
+                self.visit_number(term_two);
+            }
         }
+    }
+    fn visit_expression(&mut self, expression: &ASTExpression) {
+        self.do_visit_expression(expression);
     }
     fn visit_number(&mut self, number: &ASTNumberExpression);
 }
@@ -90,7 +126,6 @@ pub struct ASTPrinter {
 }
 
 const INDENT_LEVEL: usize = 2;
-#[allow(unconditional_recursion)]
 impl ASTVisitor for ASTPrinter {
     fn visit_number(&mut self, number: &ASTNumberExpression) {
         self.print_with_indent(&format!("Number: {}", number.number));
@@ -99,14 +134,14 @@ impl ASTVisitor for ASTPrinter {
     fn visit_statement(&mut self, statement: &ASTStatement) {
         self.print_with_indent("Statement");
         self.indent += INDENT_LEVEL;
-        ASTVisitor::visit_statement(self, statement);
+        ASTVisitor::do_visit_statement(self, statement);
         self.indent -= INDENT_LEVEL;
     }
 
     fn visit_expression(&mut self, expression: &ASTExpression) {
         self.print_with_indent("Expression");
         self.indent += INDENT_LEVEL;
-        ASTVisitor::visit_expression(self, expression);
+        ASTVisitor::do_visit_expression(self, expression);
         self.indent -= INDENT_LEVEL;
     }
 }
@@ -117,18 +152,50 @@ impl ASTPrinter {
     }
 }
 
+#[allow(unused)]
 mod test {
-    use crate::parser::{Parser, ast::AST};
+    use crate::{
+        lexer::{Lexer, token},
+        parser::{Parser, ast::*},
+    };
     use ntest::timeout;
 
     #[test]
     #[timeout(100)]
     fn test_basic_output() {
         let mut ast: AST = AST::new();
-        let mut parser: Parser = Parser::from_input("2");
+        let mut lexer: Lexer = Lexer::new("22");
+        let mut tokens: Vec<token::Token> = lexer.parse_tokens();
+        let mut parser: Parser = Parser::from_tokens(tokens);
         while let Some(stmt) = parser.next_statement() {
             ast.add_statement(stmt);
         }
         ast.visualize();
+
+        assert_eq!(
+            ast,
+            AST {
+                statements: vec![ASTStatement {
+                    kind: ASTStatementKind::Expression(ASTExpression {
+                        kind: ASTExpressionKind::Number(ASTNumberExpression { number: 22.0 })
+                    })
+                }]
+            }
+        );
+    }
+
+    #[test]
+    #[timeout(500)]
+    fn test_basic_addition() {
+        let mut ast: AST = AST::new();
+        let mut lexer: Lexer = Lexer::new("22 + 22");
+        let mut tokens: Vec<token::Token> = lexer.parse_tokens();
+        let mut parser: Parser = Parser::from_tokens(tokens);
+        while let Some(stmt) = parser.next_statement() {
+            ast.add_statement(stmt);
+        }
+        ast.visualize();
+
+        assert_eq!(0, 1);
     }
 }

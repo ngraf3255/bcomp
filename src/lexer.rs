@@ -30,7 +30,7 @@ impl<'a> Lexer<'a> {
     }
 
     /// Parses the tokens of the input into a vector of tokens
-    fn parse_tokens(&self) -> Vec<token::Token> {
+    pub fn parse_tokens(&self) -> Vec<token::Token> {
         let mut tokens = vec![];
 
         while self.location.get() < self.size.get() {

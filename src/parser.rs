@@ -7,7 +7,7 @@ use crate::{
         Lexer,
         token::{self, Token},
     },
-    parser::ast::{ASTExpression, ASTStatement},
+    parser::ast::{ASTExpression, ASTNumberExpression, ASTPlusExpression, ASTStatement},
 };
 pub mod ast;
 
@@ -56,11 +56,29 @@ impl Parser {
     }
 
     fn parse_expression(&mut self) -> Option<ASTExpression> {
-        let token = self.current();
-        return match token {
-            Some(token::Token::Integer(int)) => Some(ASTExpression::number(int)),
-            _ => None,
+        let token: Token = self.current()?;
+
+        // Look ahead to see if this is part of a plus
+        let next_token: Token = self.peek(1)?;
+        match next_token {
+            token::Token::Plus => {
+                let op_two: Token = self.peek(2)?;
+                return Some(ASTExpression::plus(
+                    ASTNumberExpression::from(token.get_number()),
+                    ASTNumberExpression::from(op_two.get_number()),
+                ));
+            }
+            _ => {}
         };
+
+        // match basic expression types
+        match token {
+            token::Token::Integer(int) => {
+                self.position = self.position + 1;
+                Some(ASTExpression::number(int as f64))
+            }
+            _ => None,
+        }
     }
 
     pub fn peek(&self, offset: usize) -> Option<Token> {
