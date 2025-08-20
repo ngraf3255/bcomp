@@ -17,9 +17,15 @@ pub struct ASTStatement {
 }
 
 #[derive(Debug, PartialEq)]
+pub struct ASTExpression {
+    kind: ASTExpressionKind,
+}
+
+#[derive(Debug, PartialEq)]
 pub enum ASTExpressionKind {
     Number(ASTNumberExpression),
     Binary(ASTBinaryExpression),
+    Paren(ASTParenExpression),
 }
 
 #[derive(Debug, PartialEq)]
@@ -41,6 +47,11 @@ pub enum ASTBinaryOperatorKind {
     Minus,
     Mult,
     Divide,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct ASTParenExpression {
+    expression: Box<ASTExpression>,
 }
 
 impl ASTBinaryOperator {
@@ -69,11 +80,6 @@ impl From<f64> for ASTNumberExpression {
     }
 }
 
-#[derive(Debug, PartialEq)]
-pub struct ASTExpression {
-    kind: ASTExpressionKind,
-}
-
 impl ASTStatement {
     pub fn new(kind: ASTStatementKind) -> Self {
         ASTStatement { kind }
@@ -98,6 +104,12 @@ impl ASTExpression {
             left: Box::new(left),
             operator,
             right: Box::new(right),
+        }))
+    }
+
+    pub fn paren(paren_expression: ASTExpression) -> Self {
+        ASTExpression::new(ASTExpressionKind::Paren(ASTParenExpression {
+            expression: Box::new(paren_expression),
         }))
     }
 }
@@ -155,6 +167,9 @@ pub trait ASTVisitor {
             ASTExpressionKind::Binary(expr) => {
                 self.visit_binary_expression(expr);
             }
+            ASTExpressionKind::Paren(expr) => {
+                self.visit_paren_expression(expr);
+            }
         }
     }
     fn visit_expression(&mut self, expression: &ASTExpression) {
@@ -165,6 +180,9 @@ pub trait ASTVisitor {
     fn visit_binary_expression(&mut self, binary_expression: &ASTBinaryExpression) {
         self.visit_expression(&binary_expression.left);
         self.visit_expression(&binary_expression.right);
+    }
+    fn visit_paren_expression(&mut self, paren_expr: &ASTParenExpression) {
+        self.visit_expression(&paren_expr.expression);
     }
 }
 
@@ -198,6 +216,13 @@ impl ASTVisitor for ASTPrinter {
         self.print_with_indent(&format!("Operator {:?}", binary_expression.operator.kind));
         self.visit_expression(&binary_expression.left);
         self.visit_expression(&binary_expression.right);
+        self.indent -= INDENT_LEVEL;
+    }
+
+    fn visit_paren_expression(&mut self, paren_expr: &ASTParenExpression) {
+        self.print_with_indent("Parenthesized Expression: ");
+        self.indent += INDENT_LEVEL;
+        self.visit_expression(&paren_expr.expression);
         self.indent -= INDENT_LEVEL;
     }
 }
@@ -274,6 +299,50 @@ mod test {
                                 token: Token::Plus
                             },
                             right: Box::new(22.0.into())
+                        })
+                    })
+                }]
+            }
+        );
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_paren_expression() {
+        let mut ast: AST = AST::new();
+        let mut lexer: Lexer = Lexer::new("(22 + 23) * 24");
+        let mut tokens: Vec<token::Token> = lexer.parse_tokens();
+        let mut parser: Parser = Parser::from_tokens(tokens);
+        while let Some(stmt) = parser.next_statement() {
+            ast.add_statement(stmt);
+        }
+        ast.visualize();
+
+        assert_eq!(
+            ast,
+            AST {
+                statements: vec![ASTStatement {
+                    kind: ASTStatementKind::Expression(ASTExpression {
+                        kind: ASTExpressionKind::Binary(ASTBinaryExpression {
+                            left: Box::new(ASTExpression {
+                                kind: ASTExpressionKind::Paren(ASTParenExpression {
+                                    expression: Box::new(ASTExpression {
+                                        kind: ASTExpressionKind::Binary(ASTBinaryExpression {
+                                            left: Box::new(22.0.into()),
+                                            operator: ASTBinaryOperator {
+                                                kind: ASTBinaryOperatorKind::Plus,
+                                                token: token::Token::Plus
+                                            },
+                                            right: Box::new(23.0.into())
+                                        })
+                                    })
+                                })
+                            }),
+                            operator: ASTBinaryOperator {
+                                kind: ASTBinaryOperatorKind::Mult,
+                                token: token::Token::Asterisk
+                            },
+                            right: Box::new(24.0.into())
                         })
                     })
                 }]

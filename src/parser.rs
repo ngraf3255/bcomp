@@ -94,6 +94,16 @@ impl Parser {
                 self.position += 1;
                 Some(ASTExpression::number(int as f64))
             }
+            token::Token::LParen => {
+                self.position += 1;
+                let expr: ASTExpression = self.parse_expression()?;
+                let token: Token = self.current()?;
+                if token != token::Token::RParen {
+                    panic!("Expected Right Parentheses");
+                }
+                self.position += 1;
+                Some(ASTExpression::paren(expr))
+            }
             _ => None,
         }
     }
