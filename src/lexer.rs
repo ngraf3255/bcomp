@@ -13,7 +13,6 @@ pub mod token;
 /// We need a lifetime for the input string.
 /// I wonder if it would be better to create a shared reference the main program is responsible for deleting
 /// Maybe with like RC<str> or something
-#[allow(dead_code)]
 pub struct Lexer<'a> {
     input: &'a str,
     size: Cell<usize>,
@@ -31,7 +30,7 @@ impl<'a> Lexer<'a> {
     }
 
     /// Parses the tokens of the input into a vector of tokens
-    fn parse_tokens(&self) -> Vec<token::Token> {
+    pub fn parse_tokens(&self) -> Vec<token::Token> {
         let mut tokens = vec![];
 
         while self.location.get() < self.size.get() {
@@ -232,9 +231,18 @@ mod test {
 
     #[test]
     #[timeout(100)]
+    fn test_main_fn() {
+        let lex = Lexer::new("main()");
+        let tokens = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::Identifier("main".to_string()));
+        assert_eq!(tokens[1], token::Token::LParen);
+        assert_eq!(tokens[2], token::Token::RParen);
+    }
+
+    #[test]
+    #[timeout(100)]
     fn test_next_token() {
-        // ARCHER: We'll probably want to flesh out this testcase a lot more as we expand the tokens
-        // Even now theres a lot more we can add
         let lex: Lexer<'_> = Lexer::new("ALPHA + GAMMA");
 
         assert_eq!(
@@ -254,8 +262,6 @@ mod test {
         let lex: Lexer<'_> = Lexer::new("ALPHA + GAMMA");
         let tokens: Vec<token::Token> = lex.parse_tokens();
 
-        // ARCHER: We should probably add some guards to make sure our indexing never fails here
-        // Not a big fan of just using constants like this
         assert_eq!(tokens[0], token::Token::Identifier("ALPHA".to_string()));
         assert_eq!(tokens[1], token::Token::Plus);
         assert_eq!(tokens[2], token::Token::Identifier("GAMMA".to_string()));
@@ -348,5 +354,22 @@ mod test {
         assert_eq!(tokens[1], token::Token::Semicolon);
         assert_eq!(tokens[2], token::Token::Integer(2));
         assert_eq!(tokens[3], token::Token::Semicolon);
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_print() {
+        let file_path = "./input/print.bsc";
+
+        // Attempt to read the file contents into a String
+        let contents = std::fs::read_to_string(file_path).unwrap();
+        let lex: Lexer<'_> = Lexer::new(&contents);
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::Print);
+        assert_eq!(
+            tokens[1],
+            token::Token::String("\"HELLO WORLD\"".to_string())
+        );
     }
 }
