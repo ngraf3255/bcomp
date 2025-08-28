@@ -231,6 +231,17 @@ mod test {
 
     #[test]
     #[timeout(100)]
+    fn test_main_fn() {
+        let lex = Lexer::new("main()");
+        let tokens = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::Identifier("main".to_string()));
+        assert_eq!(tokens[1], token::Token::LParen);
+        assert_eq!(tokens[2], token::Token::RParen);
+    }
+
+    #[test]
+    #[timeout(100)]
     fn test_next_token() {
         let lex: Lexer<'_> = Lexer::new("ALPHA + GAMMA");
 
