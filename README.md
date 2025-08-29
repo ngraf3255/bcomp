@@ -6,7 +6,7 @@
 
 - Parses a subset of the BASIC language
 - Generates LLVM IR for further compilation or optimization
-- Command-line interface for compiling `.bas` files
+- Command-line interface for compiling `.bsc` files
 - Easily extensible for more BASIC features
 
 ## Requirements
@@ -25,10 +25,10 @@ cargo build --release
 ## Usage
 
 ```sh
-./target/release/bcomp input.bas -o output.ll
+./target/release/bcomp input.bsc -o output.ll
 ```
 
-- `input.bas`: Your BASIC source file
+- `input.bsc`: Your BASIC source file
 - `output.ll`: Generated LLVM IR file
 
 ## Example
@@ -43,7 +43,7 @@ Given a BASIC file `hello.bas`:
 Compile to LLVM IR:
 
 ```sh
-./bcomp hello.bas -o hello.ll
+./bcomp hello.bsc -o hello.ll
 ```
 
 ## Reference
