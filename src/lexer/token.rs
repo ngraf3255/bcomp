@@ -67,4 +67,10 @@ impl Token {
             _ => panic!("You messed up."),
         }
     }
+    pub fn get_ident(&self) -> String {
+        match self {
+            Token::Identifier(ident) => ident.to_string(),
+            _ => panic!("Not Identifier!"),
+        }
+    }
 }
