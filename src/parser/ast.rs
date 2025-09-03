@@ -26,6 +26,7 @@ pub enum ASTExpressionKind {
     Number(ASTNumberExpression),
     Binary(ASTBinaryExpression),
     Paren(ASTParenExpression),
+    Ident(ASTIdentExpression),
 }
 
 #[derive(Debug, PartialEq)]
@@ -52,6 +53,11 @@ pub enum ASTBinaryOperatorKind {
 #[derive(Debug, PartialEq)]
 pub struct ASTParenExpression {
     expression: Box<ASTExpression>,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct ASTIdentExpression {
+    identifier: Token,
 }
 
 impl ASTBinaryOperator {
@@ -170,6 +176,9 @@ pub trait ASTVisitor {
             ASTExpressionKind::Paren(expr) => {
                 self.visit_paren_expression(expr);
             }
+            ASTExpressionKind::Ident(expr) => {
+                self.visit_ident_expression(expr);
+            }
         }
     }
     fn visit_expression(&mut self, expression: &ASTExpression) {
@@ -184,6 +193,7 @@ pub trait ASTVisitor {
     fn visit_paren_expression(&mut self, paren_expr: &ASTParenExpression) {
         self.visit_expression(&paren_expr.expression);
     }
+    fn visit_ident_expression(&mut self, ident_expr: &ASTIdentExpression);
 }
 
 pub struct ASTPrinter {
@@ -224,6 +234,10 @@ impl ASTVisitor for ASTPrinter {
         self.indent += INDENT_LEVEL;
         self.visit_expression(&paren_expr.expression);
         self.indent -= INDENT_LEVEL;
+    }
+
+    fn visit_ident_expression(&mut self, ident_expr: &ASTIdentExpression) {
+        self.print_with_indent(&format!("Identifier: {}", ident_expr.identifier));
     }
 }
 
