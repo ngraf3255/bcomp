@@ -58,13 +58,19 @@ pub enum Token {
     Eof,
 }
 
+#[allow(dead_code)]
 impl Token {
-    #[allow(dead_code)]
     pub fn get_number(&self) -> f64 {
         match self {
             Token::Float(num) => *num,
             Token::Integer(num) => (*num) as f64,
             _ => panic!("You messed up."),
+        }
+    }
+    pub fn get_ident(&self) -> String {
+        match self {
+            Token::Identifier(ident) => ident.to_string(),
+            _ => panic!("Not Identifier!"),
         }
     }
 }
