@@ -54,6 +54,96 @@ impl MultNode {
     }
 }
 
+pub struct LessNode {
+    lhs: Box<dyn ExpressionNode>,
+    rhs: Box<dyn ExpressionNode>,
+}
+
+impl AstNode for LessNode {
+    fn codegen(&self) {}
+    fn visit_node(&self) {}
+}
+
+impl ExpressionNode for LessNode {}
+
+impl LessNode {
+    pub fn new(lhs: Box<dyn ExpressionNode>, rhs: Box<dyn ExpressionNode>) -> Self {
+        LessNode { lhs, rhs }
+    }
+}
+
+pub struct LessEqualNode {
+    lhs: Box<dyn ExpressionNode>,
+    rhs: Box<dyn ExpressionNode>,
+}
+
+impl AstNode for LessEqualNode {
+    fn codegen(&self) {}
+    fn visit_node(&self) {}
+}
+
+impl ExpressionNode for LessEqualNode {}
+
+impl LessEqualNode {
+    pub fn new(lhs: Box<dyn ExpressionNode>, rhs: Box<dyn ExpressionNode>) -> Self {
+        LessEqualNode { lhs, rhs }
+    }
+}
+
+pub struct EqualNode {
+    lhs: Box<dyn ExpressionNode>,
+    rhs: Box<dyn ExpressionNode>,
+}
+
+impl AstNode for EqualNode {
+    fn codegen(&self) {}
+    fn visit_node(&self) {}
+}
+
+impl ExpressionNode for EqualNode {}
+
+impl EqualNode {
+    pub fn new(lhs: Box<dyn ExpressionNode>, rhs: Box<dyn ExpressionNode>) -> Self {
+        EqualNode { lhs, rhs }
+    }
+}
+
+pub struct GreaterNode {
+    lhs: Box<dyn ExpressionNode>,
+    rhs: Box<dyn ExpressionNode>,
+}
+
+impl AstNode for GreaterNode {
+    fn codegen(&self) {}
+    fn visit_node(&self) {}
+}
+
+impl ExpressionNode for GreaterNode {}
+
+impl GreaterNode {
+    pub fn new(lhs: Box<dyn ExpressionNode>, rhs: Box<dyn ExpressionNode>) -> Self {
+        GreaterNode { lhs, rhs }
+    }
+}
+
+pub struct GreaterEqualNode {
+    lhs: Box<dyn ExpressionNode>,
+    rhs: Box<dyn ExpressionNode>,
+}
+
+impl AstNode for GreaterEqualNode {
+    fn codegen(&self) {}
+    fn visit_node(&self) {}
+}
+
+impl ExpressionNode for GreaterEqualNode {}
+
+impl GreaterEqualNode {
+    pub fn new(lhs: Box<dyn ExpressionNode>, rhs: Box<dyn ExpressionNode>) -> Self {
+        GreaterEqualNode { lhs, rhs }
+    }
+}
+
 pub struct DivNode {
     lhs: Box<dyn ExpressionNode>,
     rhs: Box<dyn ExpressionNode>,

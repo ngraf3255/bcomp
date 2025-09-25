@@ -2,6 +2,8 @@
 //!
 //! This is one of the harder modules to create as I am not familiar with it at all
 //! Do not be afraid to modify any of the strucutre I have laid out here
+use core::panic;
+
 use crate::{
     error::BcompError,
     lexer::{
@@ -51,42 +53,28 @@ impl Parser {
 
     /// Parses a comparison as a top level expression, since in the order of operations comparisons happen last
     fn parse_comparison(&mut self) -> Option<Box<dyn ExpressionNode>> {
-        let mut left_side = self.parse_expression()?;
+        let left_side = self.parse_expression()?;
 
         let mut token = self.pop()?;
         if token.is_comparison() {
             // saves the current operation
             let operation = token.clone();
 
-            let right_side = self.parse_expression();
-        }
+            let right_side = self.parse_expression()?;
+            token = self.pop()?;
 
-        None
-        //           // std::cout << "attempting to build comparison with token " << token
-        //   //           << std::endl;
-        //   Expression left = build_expression_node();
-        //   // if (token != ';' && token != '}' && token != IN && token != ')') {
-        //   //   token = nextToken();
-        //   // }
-        //   if (token == LESS || token == LE || token == EQL) {
-        //     int operation = token;
-        //     token = nextToken();
-        //     Expression right = build_expression_node();
-        //     // token = nextToken();
-        //     expect_not(LESS, "syntax error");
-        //     expect_not(LE, "syntax error");
-        //     expect_not(EQL, "syntax error");
-        //     if (operation == LESS) {
-        //       return lt(left, right);
-        //     } else if (operation == LE) {
-        //       return leq(left, right);
-        //     } else if (operation == EQL) {
-        //       return eq(left, right);
-        //     }
-        //   }
-        //   // std::cout << "Completing building a single expression with token " << token
-        //   //         << std::endl;
-        //   return left;
+            // Match what our operation was
+            Some(match operation {
+                Token::Less => Box::new(LessNode::new(left_side, right_side)),
+                Token::LessEqual => Box::new(LessEqualNode::new(left_side, right_side)),
+                Token::Equal => Box::new(EqualNode::new(left_side, right_side)),
+                Token::Greater => Box::new(GreaterNode::new(left_side, right_side)),
+                Token::GreaterEqual => Box::new(GreaterEqualNode::new(left_side, right_side)),
+                _ => panic!("Invalid operation provided"),
+            })
+        } else {
+            None
+        }
     }
 
     fn parse_expression(&mut self) -> Option<Box<dyn ExpressionNode>> {
@@ -112,7 +100,7 @@ impl Parser {
             token = self.pop()?;
         }
 
-        return Some(left_expression);
+        Some(left_expression)
     }
 
     fn parse_factor(&mut self) -> Option<Box<dyn ExpressionNode>> {
@@ -134,7 +122,7 @@ impl Parser {
             token = self.pop()?;
         }
 
-        return Some(left_factor);
+        Some(left_factor)
     }
 
     fn parse_id(&mut self) -> Option<Box<dyn ExpressionNode>> {
@@ -161,6 +149,7 @@ impl Parser {
 
     fn expect(&self, token: token::Token) -> Result<(), BcompError> {
         if self.current() != Some(token) {
+            panic!("Uh oh");
             Err(BcompError::ParseError(format!(
                 "Invalid token found at location {}",
                 self.position
