@@ -73,4 +73,16 @@ impl Token {
             _ => panic!("Not Identifier!"),
         }
     }
+
+    /// Informs on if the current toekn is a comparison token
+    pub fn is_comparison(&self) -> bool {
+        match *self {
+            Self::Equal => true,
+            Self::Less => true,
+            Self::LessEqual => true,
+            Self::Greater => true,
+            Self::GreaterEqual => true,
+            _ => false,
+        }
+    }
 }
