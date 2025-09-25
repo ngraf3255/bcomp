@@ -7,9 +7,12 @@ use crate::{
         Lexer,
         token::{self, Token},
     },
-    parser::ast::{ASTBinaryOperator, ASTBinaryOperatorKind, ASTExpression, ASTStatement},
+    parser::ast::ExpressionNode,
 };
 pub mod ast;
+mod expressions;
+mod nodes;
+use expressions::*;
 
 #[allow(dead_code)]
 pub struct Parser {
@@ -45,66 +48,59 @@ impl Parser {
         }
     }
 
-    pub fn next_statement(&mut self) -> Option<ASTStatement> {
-        self.parse_statement()
-    }
+    fn parse_expression(&mut self) -> Option<Box<dyn ExpressionNode>> {
+        let mut left_expression = self.parse_factor()?;
 
-    fn parse_statement(&mut self) -> Option<ASTStatement> {
-        //let token = self.current()?;
-        let expr = self.parse_expression()?;
-        Some(ASTStatement::expression(expr))
-    }
+        let mut token = self.pop()?;
 
-    fn parse_expression(&mut self) -> Option<ASTExpression> {
-        self.parse_binary_expression(0)
-    }
-
-    fn parse_binary_expression(&mut self, precedence: u8) -> Option<ASTExpression> {
-        let mut left = self.parse_primary_expression()?;
-        while let Some(operator) = self.parse_binary_operator() {
-            self.position += 1;
-            let operator_precedence = operator.precedence();
-            if operator_precedence < precedence {
-                break;
+        // while multiplication or divide
+        while token == token::Token::Plus || token == token::Token::Minus {
+            let operation = token.clone();
+            let next_factor = self.parse_factor()?;
+            match operation {
+                Token::Star => {
+                    left_expression = Box::new(MultNode::new(left_expression, next_factor))
+                }
+                Token::Slash => {
+                    left_expression = Box::new(DivNode::new(left_expression, next_factor))
+                }
+                _ => panic!("Unknown factor found"),
             }
-            let right: ASTExpression = self.parse_binary_expression(operator_precedence)?;
-            left = ASTExpression::binary(operator, left, right);
+
+            // grabs next token
+            token = self.pop()?;
         }
 
-        Some(left)
+        return Some(left_expression);
     }
 
-    fn parse_binary_operator(&mut self) -> Option<ASTBinaryOperator> {
-        let token: Token = self.current()?;
-        let kind: Option<ASTBinaryOperatorKind> = match token {
-            token::Token::Plus => Some(ASTBinaryOperatorKind::Plus),
-            token::Token::Minus => Some(ASTBinaryOperatorKind::Minus),
-            token::Token::Asterisk => Some(ASTBinaryOperatorKind::Mult),
-            token::Token::Slash => Some(ASTBinaryOperatorKind::Divide),
-            _ => None,
-        };
-        kind.map(|kind: ASTBinaryOperatorKind| ASTBinaryOperator::new(kind, token.clone()))
+    fn parse_factor(&mut self) -> Option<Box<dyn ExpressionNode>> {
+        let mut left_factor = self.parse_id()?;
+
+        let mut token = self.pop()?;
+
+        // while multiplication or divide
+        while token == token::Token::Star || token == token::Token::Slash {
+            let operation = token.clone();
+            let next_factor = self.parse_id()?;
+            match operation {
+                Token::Star => left_factor = Box::new(MultNode::new(left_factor, next_factor)),
+                Token::Slash => left_factor = Box::new(DivNode::new(left_factor, next_factor)),
+                _ => panic!("Unknown factor found"),
+            }
+
+            // grabs next token
+            token = self.pop()?;
+        }
+
+        return Some(left_factor);
     }
 
-    fn parse_primary_expression(&mut self) -> Option<ASTExpression> {
-        let token: Token = self.current()?;
-        // match basic expression types
-        match token {
-            token::Token::Integer(int) => {
-                self.position += 1;
-                Some(ASTExpression::number(int as f64))
-            }
-            token::Token::LParen => {
-                self.position += 1;
-                let expr: ASTExpression = self.parse_expression()?;
-                let token: Token = self.current()?;
-                if token != token::Token::RParen {
-                    panic!("Expected Right Parentheses");
-                }
-                self.position += 1;
-                Some(ASTExpression::paren(expr))
-            }
-            _ => None,
+    fn parse_id(&mut self) -> Option<Box<dyn ExpressionNode>> {
+        // Current token is right before the id type
+        match self.pop()? {
+            Token::Integer(val) => Some(Box::new(IntNode::new(val))),
+            _ => panic!("Invalid id found"),
         }
     }
 
@@ -113,6 +109,11 @@ impl Parser {
     }
 
     fn current(&self) -> Option<Token> {
+        self.peek(0)
+    }
+
+    fn pop(&mut self) -> Option<Token> {
+        self.position += 1;
         self.peek(0)
     }
 }

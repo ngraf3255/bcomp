@@ -1,237 +1,23 @@
 use crate::lexer::token::Token;
+use crate::parser::nodes::*;
 
-#[derive(Debug, PartialEq)]
-#[allow(clippy::upper_case_acronyms)]
-pub struct AST {
-    pub statements: Vec<ASTStatement>,
+struct Ast {
+    program: Option<ProgramNode>,
 }
 
-#[derive(Debug, PartialEq)]
-pub enum ASTStatementKind {
-    Expression(ASTExpression),
-}
-
-#[derive(Debug, PartialEq)]
-pub struct ASTStatement {
-    kind: ASTStatementKind,
-}
-
-#[derive(Debug, PartialEq)]
-pub struct ASTExpression {
-    kind: ASTExpressionKind,
-}
-
-#[derive(Debug, PartialEq)]
-pub enum ASTExpressionKind {
-    Number(ASTNumberExpression),
-    Binary(ASTBinaryExpression),
-    Paren(ASTParenExpression),
-}
-
-#[derive(Debug, PartialEq)]
-pub struct ASTBinaryExpression {
-    left: Box<ASTExpression>,
-    operator: ASTBinaryOperator,
-    right: Box<ASTExpression>,
-}
-
-#[derive(Debug, PartialEq)]
-pub struct ASTBinaryOperator {
-    kind: ASTBinaryOperatorKind,
-    token: Token,
-}
-
-#[derive(Debug, PartialEq)]
-pub enum ASTBinaryOperatorKind {
-    Plus,
-    Minus,
-    Mult,
-    Divide,
-}
-
-#[derive(Debug, PartialEq)]
-pub struct ASTParenExpression {
-    expression: Box<ASTExpression>,
-}
-
-impl ASTBinaryOperator {
-    pub fn new(kind: ASTBinaryOperatorKind, token: Token) -> Self {
-        ASTBinaryOperator { kind, token }
-    }
-
-    pub fn precedence(&self) -> u8 {
-        match self.kind {
-            ASTBinaryOperatorKind::Plus => 1,
-            ASTBinaryOperatorKind::Minus => 1,
-            ASTBinaryOperatorKind::Divide => 2,
-            ASTBinaryOperatorKind::Mult => 2,
-        }
-    }
-}
-
-#[derive(Debug, PartialEq)]
-pub struct ASTNumberExpression {
-    number: f64,
-}
-
-impl From<f64> for ASTNumberExpression {
-    fn from(value: f64) -> Self {
-        ASTNumberExpression { number: value }
-    }
-}
-
-impl ASTStatement {
-    pub fn new(kind: ASTStatementKind) -> Self {
-        ASTStatement { kind }
-    }
-
-    pub fn expression(expr: ASTExpression) -> Self {
-        ASTStatement::new(ASTStatementKind::Expression(expr))
-    }
-}
-
-impl ASTExpression {
-    pub fn new(kind: ASTExpressionKind) -> Self {
-        ASTExpression { kind }
-    }
-
-    pub fn number(number: f64) -> Self {
-        ASTExpression::new(ASTExpressionKind::Number(ASTNumberExpression { number }))
-    }
-
-    pub fn binary(operator: ASTBinaryOperator, left: ASTExpression, right: ASTExpression) -> Self {
-        ASTExpression::new(ASTExpressionKind::Binary(ASTBinaryExpression {
-            left: Box::new(left),
-            operator,
-            right: Box::new(right),
-        }))
-    }
-
-    pub fn paren(paren_expression: ASTExpression) -> Self {
-        ASTExpression::new(ASTExpressionKind::Paren(ASTParenExpression {
-            expression: Box::new(paren_expression),
-        }))
-    }
-}
-
-impl From<f64> for ASTExpression {
-    fn from(value: f64) -> Self {
-        Self {
-            kind: ASTExpressionKind::Number(ASTNumberExpression { number: value }),
-        }
-    }
-}
-
-#[allow(unused)]
-#[allow(dead_code)]
-impl AST {
+impl Ast {
     pub fn new() -> Self {
-        Self {
-            statements: Vec::new(),
-        }
-    }
-
-    pub fn add_statement(&mut self, statement: ASTStatement) {
-        self.statements.push(statement);
-    }
-
-    pub fn visit(&mut self, visitor: &mut dyn ASTVisitor) {
-        for statement in &self.statements {
-            visitor.visit_statement(statement);
-        }
-    }
-
-    pub fn visualize(&mut self) {
-        let mut printer = ASTPrinter { indent: 0 };
-        self.visit(&mut printer);
+        Ast { program: None }
     }
 }
 
-pub trait ASTVisitor {
-    fn do_visit_statement(&mut self, statement: &ASTStatement) {
-        match &statement.kind {
-            ASTStatementKind::Expression(expr) => {
-                self.visit_expression(expr);
-            }
-        }
-    }
+pub trait AstNode {
+    fn visit_node(&self);
 
-    fn visit_statement(&mut self, statement: &ASTStatement) {
-        self.do_visit_statement(statement);
-    }
-    fn do_visit_expression(&mut self, expression: &ASTExpression) {
-        match &expression.kind {
-            ASTExpressionKind::Number(num) => {
-                self.visit_number(num);
-            }
-            ASTExpressionKind::Binary(expr) => {
-                self.visit_binary_expression(expr);
-            }
-            ASTExpressionKind::Paren(expr) => {
-                self.visit_paren_expression(expr);
-            }
-        }
-    }
-    fn visit_expression(&mut self, expression: &ASTExpression) {
-        self.do_visit_expression(expression);
-    }
-    fn visit_number(&mut self, number: &ASTNumberExpression);
-
-    fn visit_binary_expression(&mut self, binary_expression: &ASTBinaryExpression) {
-        self.visit_expression(&binary_expression.left);
-        self.visit_expression(&binary_expression.right);
-    }
-    fn visit_paren_expression(&mut self, paren_expr: &ASTParenExpression) {
-        self.visit_expression(&paren_expr.expression);
-    }
+    fn codegen(&self);
 }
 
-pub struct ASTPrinter {
-    indent: usize,
-}
-
-const INDENT_LEVEL: usize = 2;
-impl ASTVisitor for ASTPrinter {
-    fn visit_number(&mut self, number: &ASTNumberExpression) {
-        self.print_with_indent(&format!("Number: {}", number.number));
-    }
-
-    fn visit_statement(&mut self, statement: &ASTStatement) {
-        self.print_with_indent("Statement");
-        self.indent += INDENT_LEVEL;
-        ASTVisitor::do_visit_statement(self, statement);
-        self.indent -= INDENT_LEVEL;
-    }
-
-    fn visit_expression(&mut self, expression: &ASTExpression) {
-        self.print_with_indent("Expression");
-        self.indent += INDENT_LEVEL;
-        ASTVisitor::do_visit_expression(self, expression);
-        self.indent -= INDENT_LEVEL;
-    }
-
-    fn visit_binary_expression(&mut self, binary_expression: &ASTBinaryExpression) {
-        self.print_with_indent("Binary Expression:");
-        self.indent += INDENT_LEVEL;
-        self.print_with_indent(&format!("Operator {:?}", binary_expression.operator.kind));
-        self.visit_expression(&binary_expression.left);
-        self.visit_expression(&binary_expression.right);
-        self.indent -= INDENT_LEVEL;
-    }
-
-    fn visit_paren_expression(&mut self, paren_expr: &ASTParenExpression) {
-        self.print_with_indent("Parenthesized Expression: ");
-        self.indent += INDENT_LEVEL;
-        self.visit_expression(&paren_expr.expression);
-        self.indent -= INDENT_LEVEL;
-    }
-}
-
-impl ASTPrinter {
-    fn print_with_indent(&mut self, text: &str) {
-        println!("{}{}", " ".repeat(self.indent), text);
-    }
-}
+pub trait ExpressionNode: AstNode {}
 
 #[allow(unused)]
 mod test {
@@ -244,7 +30,7 @@ mod test {
     #[test]
     #[timeout(100)]
     fn test_basic_output() {
-        let mut ast: AST = AST::new();
+        let mut ast: Ast = Ast::new();
         let mut lexer: Lexer = Lexer::new("22");
         let mut tokens: Vec<token::Token> = lexer.parse_tokens();
         let mut parser: Parser = Parser::from_tokens(tokens);
