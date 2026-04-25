@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+anyhow = "1.0.100"
 ntest = "0.9.3"
 cranelift = "0.131.0"
 cranelift-codegen = "0.131.0"
