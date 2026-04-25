@@ -3,118 +3,405 @@
 //! This is one of the harder modules to create as I am not familiar with it at all
 //! Do not be afraid to modify any of the strucutre I have laid out here
 use crate::{
-    lexer::{
-        Lexer,
-        token::{self, Token},
+    lexer::{Lexer, token::Token},
+    parser::{
+        ast::{Line, PrintItem, Program, Statement},
+        expression::Expression,
     },
-    parser::ast::{ASTBinaryOperator, ASTBinaryOperatorKind, ASTExpression, ASTStatement},
 };
-pub mod ast;
+mod ast;
+mod expression;
 
 #[allow(dead_code)]
 pub struct Parser {
-    tokens: Vec<token::Token>,
+    lexer: Lexer<'static>,
     position: usize,
 }
 
 #[allow(dead_code)]
 impl Parser {
-    pub fn new() -> Self {
-        Parser {
-            tokens: Vec::new(),
-            position: 0,
-        }
-    }
-
-    pub fn from_tokens(tokens: Vec<token::Token>) -> Self {
-        Self {
-            tokens,
-            position: 0,
-        }
-    }
-
-    pub fn from_input(input: &str) -> Self {
+    pub fn from_input(input: &'static str) -> Self {
         let lexer = Lexer::new(input);
-        let mut tokens: Vec<Token> = Vec::new();
-        while let Some(token) = Some(lexer.next_token()) {
-            tokens.push(token);
+        Self { lexer, position: 0 }
+    }
+
+    pub fn parse_program(&mut self) -> Program {
+        let mut lines = Vec::new();
+        while self.lexer.peek() != Token::Eof {
+            lines.push(self.parse_line());
         }
-        Self {
-            tokens,
-            position: 0,
+
+        Program { lines }
+    }
+
+    pub fn parse_line(&mut self) -> Line {
+        let line_num = self.lexer.peek().try_number();
+
+        let statements = self.parse_statement_list();
+        Line {
+            number: line_num,
+            statements,
         }
     }
 
-    pub fn next_statement(&mut self) -> Option<ASTStatement> {
-        self.parse_statement()
-    }
+    pub fn parse_statement_list(&mut self) -> Vec<Statement> {
+        let mut statements = Vec::new();
 
-    fn parse_statement(&mut self) -> Option<ASTStatement> {
-        //let token = self.current()?;
-        let expr = self.parse_expression()?;
-        Some(ASTStatement::expression(expr))
-    }
+        while !matches!(self.lexer.peek(), Token::Eof | Token::Semicolon) {
+            statements.push(self.parse_statement());
 
-    fn parse_expression(&mut self) -> Option<ASTExpression> {
-        self.parse_binary_expression(0)
-    }
-
-    fn parse_binary_expression(&mut self, precedence: u8) -> Option<ASTExpression> {
-        let mut left = self.parse_primary_expression()?;
-        while let Some(operator) = self.parse_binary_operator() {
-            self.position += 1;
-            let operator_precedence = operator.precedence();
-            if operator_precedence < precedence {
+            if self.lexer.peek() == Token::Colon {
+                self.lexer.next_token();
+            } else {
                 break;
             }
-            let right: ASTExpression = self.parse_binary_expression(operator_precedence)?;
-            left = ASTExpression::binary(operator, left, right);
         }
 
-        Some(left)
+        if self.lexer.peek() == Token::Semicolon {
+            self.lexer.next_token();
+        }
+
+        statements
     }
 
-    fn parse_binary_operator(&mut self) -> Option<ASTBinaryOperator> {
-        let token: Token = self.current()?;
-        let kind: Option<ASTBinaryOperatorKind> = match token {
-            token::Token::Plus => Some(ASTBinaryOperatorKind::Plus),
-            token::Token::Minus => Some(ASTBinaryOperatorKind::Minus),
-            token::Token::Asterisk => Some(ASTBinaryOperatorKind::Mult),
-            token::Token::Slash => Some(ASTBinaryOperatorKind::Divide),
-            _ => None,
-        };
-        kind.map(|kind: ASTBinaryOperatorKind| ASTBinaryOperator::new(kind, token.clone()))
-    }
-
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "numeric literals are currently represented as f64 in the AST"
-    )]
-    fn parse_primary_expression(&mut self) -> Option<ASTExpression> {
-        let token: Token = self.current()?;
-        // match basic expression types
-        match token {
-            token::Token::Integer(int) => {
-                self.position += 1;
-                Some(ASTExpression::number(int as f64))
+    fn parse_statement(&mut self) -> Statement {
+        match self.lexer.peek() {
+            Token::End => {
+                self.lexer.next_token();
+                Statement::End
             }
-            token::Token::LParen => {
-                self.position += 1;
-                let expr: ASTExpression = self.parse_expression()?;
-                let token: Token = self.current()?;
-                assert_eq!(token, token::Token::RParen, "Expected Right Parentheses");
-                self.position += 1;
-                Some(ASTExpression::paren(expr))
+            Token::Return => {
+                self.lexer.next_token();
+                Statement::Return
             }
-            _ => None,
+            Token::Rem => {
+                self.lexer.next_token();
+                Statement::Rem(None)
+            }
+            Token::Print => self.parse_print_statement(),
+            _ => Statement::Expression(self.parse_expression()),
         }
     }
 
-    pub fn peek(&self, offset: usize) -> Option<Token> {
-        self.tokens.get(self.position + offset).cloned()
+    fn parse_print_statement(&mut self) -> Statement {
+        self.lexer.next_token();
+        let mut items = Vec::new();
+
+        while !matches!(
+            self.lexer.peek(),
+            Token::Colon | Token::Eof | Token::Semicolon
+        ) {
+            let item = match self.lexer.next_token() {
+                Token::String(value) => PrintItem::String(value),
+                Token::Char(value) => PrintItem::Char(value),
+                Token::Integer(value) => PrintItem::Expression(Expression::integer(value)),
+                Token::Float(value) => PrintItem::Expression(Expression::float(value)),
+                Token::Identifier(value) => PrintItem::Expression(Expression::identifier(value)),
+                _ => break,
+            };
+            items.push(item);
+
+            if matches!(self.lexer.peek(), Token::Comma | Token::Semicolon) {
+                self.lexer.next_token();
+            }
+        }
+
+        Statement::Print { items }
     }
 
-    fn current(&self) -> Option<Token> {
-        self.peek(0)
+    fn parse_expression(&mut self) -> Expression {
+        match self.lexer.next_token() {
+            Token::Integer(value) => Expression::integer(value),
+            Token::Float(value) => Expression::float(value),
+            Token::String(value) => Expression::string(value),
+            Token::Char(value) => Expression::char(value),
+            Token::Identifier(value) => Expression::identifier(value),
+            token => panic!("Expected expression, got {token:?}"),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::parser::{
+        Parser,
+        ast::{Line, PrintItem, Program, Statement},
+        expression::Expression,
+    };
+
+    fn parse_statement_list(input: &'static str) -> Vec<Statement> {
+        Parser::from_input(input).parse_statement_list()
+    }
+
+    #[test]
+    fn parse_single_statement_list() {
+        assert_eq!(parse_statement_list("end;"), vec![Statement::End]);
+    }
+
+    #[test]
+    fn parse_empty_statement_list_at_semicolon() {
+        assert_eq!(parse_statement_list(";"), Vec::new());
+    }
+
+    #[test]
+    fn parse_empty_statement_list_at_eof() {
+        assert_eq!(parse_statement_list(""), Vec::new());
+    }
+
+    #[test]
+    fn parse_colon_separated_statement_list() {
+        assert_eq!(
+            parse_statement_list("print \"HI\": return: end;"),
+            vec![
+                Statement::Print {
+                    items: vec![PrintItem::String("\"HI\"".to_string())]
+                },
+                Statement::Return,
+                Statement::End,
+            ]
+        );
+    }
+
+    #[test]
+    fn parse_expression_statement_list() {
+        assert_eq!(
+            parse_statement_list("x;"),
+            vec![Statement::Expression(Expression::identifier(
+                "x".to_string()
+            ))]
+        );
+    }
+
+    #[test]
+    fn parse_integer_expression_statement_list() {
+        assert_eq!(
+            parse_statement_list("123;"),
+            vec![Statement::Expression(Expression::integer(123))]
+        );
+    }
+
+    #[test]
+    fn parse_string_expression_statement_list() {
+        assert_eq!(
+            parse_statement_list("\"ABC\";"),
+            vec![Statement::Expression(Expression::string(
+                "\"ABC\"".to_string()
+            ))]
+        );
+    }
+
+    #[test]
+    fn parse_char_expression_statement_list() {
+        assert_eq!(
+            parse_statement_list("'a';"),
+            vec![Statement::Expression(Expression::char('a'))]
+        );
+    }
+
+    #[test]
+    fn parse_return_statement_list() {
+        assert_eq!(parse_statement_list("return;"), vec![Statement::Return]);
+    }
+
+    #[test]
+    fn parse_rem_statement_list() {
+        assert_eq!(parse_statement_list("rem;"), vec![Statement::Rem(None)]);
+    }
+
+    #[test]
+    fn parse_empty_print_statement_list() {
+        assert_eq!(
+            parse_statement_list("print;"),
+            vec![Statement::Print { items: Vec::new() }]
+        );
+    }
+
+    #[test]
+    fn parse_print_string_statement_list() {
+        assert_eq!(
+            parse_statement_list("print \"HELLO\";"),
+            vec![Statement::Print {
+                items: vec![PrintItem::String("\"HELLO\"".to_string())]
+            }]
+        );
+    }
+
+    #[test]
+    fn parse_print_char_statement_list() {
+        assert_eq!(
+            parse_statement_list("print 'x';"),
+            vec![Statement::Print {
+                items: vec![PrintItem::Char('x')]
+            }]
+        );
+    }
+
+    #[test]
+    fn parse_print_integer_statement_list() {
+        assert_eq!(
+            parse_statement_list("print 42;"),
+            vec![Statement::Print {
+                items: vec![PrintItem::Expression(Expression::integer(42))]
+            }]
+        );
+    }
+
+    #[test]
+    fn parse_print_identifier_statement_list() {
+        assert_eq!(
+            parse_statement_list("print answer;"),
+            vec![Statement::Print {
+                items: vec![PrintItem::Expression(Expression::identifier(
+                    "answer".to_string()
+                ))]
+            }]
+        );
+    }
+
+    #[test]
+    fn parse_print_comma_separated_items() {
+        assert_eq!(
+            parse_statement_list("print \"A\", 1, x;"),
+            vec![Statement::Print {
+                items: vec![
+                    PrintItem::String("\"A\"".to_string()),
+                    PrintItem::Expression(Expression::integer(1)),
+                    PrintItem::Expression(Expression::identifier("x".to_string())),
+                ]
+            }]
+        );
+    }
+
+    #[test]
+    fn parse_print_stops_before_colon() {
+        assert_eq!(
+            parse_statement_list("print \"A\": end;"),
+            vec![
+                Statement::Print {
+                    items: vec![PrintItem::String("\"A\"".to_string())]
+                },
+                Statement::End,
+            ]
+        );
+    }
+
+    #[test]
+    fn parse_program_from_print_fixture() {
+        let mut parser = Parser::from_input(include_str!("../tests/input/print.bsc"));
+
+        assert_eq!(
+            parser.parse_program(),
+            Program {
+                lines: vec![Line {
+                    number: None,
+                    statements: vec![Statement::Print {
+                        items: vec![PrintItem::String("\"HELLO WORLD\"".to_string())]
+                    }]
+                }]
+            }
+        );
+    }
+
+    #[test]
+    fn parse_program_from_statement_list_fixture() {
+        let mut parser = Parser::from_input(include_str!("../tests/input/statement_list.bsc"));
+
+        assert_eq!(
+            parser.parse_program(),
+            Program {
+                lines: vec![Line {
+                    number: None,
+                    statements: vec![
+                        Statement::Print {
+                            items: vec![PrintItem::String("\"A\"".to_string())]
+                        },
+                        Statement::Return,
+                        Statement::End,
+                    ]
+                }]
+            }
+        );
+    }
+
+    #[test]
+    fn parse_program_from_print_items_fixture() {
+        let mut parser = Parser::from_input(include_str!("../tests/input/print_items.bsc"));
+
+        assert_eq!(
+            parser.parse_program(),
+            Program {
+                lines: vec![Line {
+                    number: None,
+                    statements: vec![Statement::Print {
+                        items: vec![
+                            PrintItem::String("\"NAME\"".to_string()),
+                            PrintItem::Expression(Expression::identifier("username".to_string())),
+                            PrintItem::Expression(Expression::integer(7)),
+                            PrintItem::Char('!'),
+                        ]
+                    }]
+                }]
+            }
+        );
+    }
+
+    #[test]
+    fn parse_program_from_expression_statements_fixture() {
+        let mut parser =
+            Parser::from_input(include_str!("../tests/input/expression_statements.bsc"));
+
+        assert_eq!(
+            parser.parse_program(),
+            Program {
+                lines: vec![
+                    Line {
+                        number: None,
+                        statements: vec![Statement::Expression(Expression::identifier(
+                            "answer".to_string()
+                        ))]
+                    },
+                    Line {
+                        number: None,
+                        statements: vec![Statement::Expression(Expression::string(
+                            "\"forty two\"".to_string()
+                        ))]
+                    },
+                    Line {
+                        number: None,
+                        statements: vec![Statement::Expression(Expression::char('z'))]
+                    },
+                ]
+            }
+        );
+    }
+
+    #[test]
+    fn parse_program_from_control_markers_fixture() {
+        let mut parser = Parser::from_input(include_str!("../tests/input/control_markers.bsc"));
+
+        assert_eq!(
+            parser.parse_program(),
+            Program {
+                lines: vec![Line {
+                    number: None,
+                    statements: vec![Statement::Rem(None), Statement::Return, Statement::End]
+                }]
+            }
+        );
+    }
+
+    #[test]
+    fn parse_program_from_empty_print_fixture() {
+        let mut parser = Parser::from_input(include_str!("../tests/input/empty_print.bsc"));
+
+        assert_eq!(
+            parser.parse_program(),
+            Program {
+                lines: vec![Line {
+                    number: None,
+                    statements: vec![Statement::Print { items: Vec::new() }]
+                }]
+            }
+        );
     }
 }
