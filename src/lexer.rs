@@ -62,14 +62,14 @@ impl<'a> Lexer<'a> {
     )]
     pub fn next_token(&self) -> token::Token {
         // Skip whitespace
-        while self.peek().is_whitespace() {
+        while self.peek_char().is_whitespace() {
             self.read_char();
         }
-        while self.peek() == '\n' {
+        while self.peek_char() == '\n' {
             self.read_char();
         }
 
-        let ch = self.peek();
+        let ch = self.peek_char();
 
         match ch {
             // Example: single-character tokens
@@ -91,7 +91,7 @@ impl<'a> Lexer<'a> {
             }
             '<' => {
                 self.read_char();
-                match self.peek() {
+                match self.peek_char() {
                     '=' => {
                         self.read_char();
                         token::Token::LessEqual
@@ -105,7 +105,7 @@ impl<'a> Lexer<'a> {
             }
             '>' => {
                 self.read_char();
-                if self.peek() == '=' {
+                if self.peek_char() == '=' {
                     self.read_char();
                     token::Token::GreaterEqual
                 } else {
@@ -205,7 +205,7 @@ impl<'a> Lexer<'a> {
     /// Reads an identifier (e.g., variable/function name)
     fn read_identifier(&self) -> String {
         let mut ident = String::new();
-        while self.peek().is_alphanumeric() || self.peek() == '_' {
+        while self.peek_char().is_alphanumeric() || self.peek_char() == '_' {
             ident.push(self.read_char());
         }
         ident
@@ -214,16 +214,24 @@ impl<'a> Lexer<'a> {
     /// Reads a number (integer only for now)
     fn read_number(&self) -> i64 {
         let mut num = String::new();
-        while self.peek().is_numeric() {
+        while self.peek_char().is_numeric() {
             num.push(self.read_char());
         }
         num.parse().unwrap()
     }
 
+    /// Take a look at the next token without incrementing the location.
+    pub fn peek(&self) -> token::Token {
+        let location = self.location.get();
+        let token = self.next_token();
+        self.location.set(location);
+        token
+    }
+
     /// Take a look at the next character without incrimenting the location
     ///
     /// If used while the location is out of bounds, the function returns 0x00
-    fn peek(&self) -> char {
+    fn peek_char(&self) -> char {
         if self.location.get() < self.size.get() {
             self.input.chars().nth(self.location.get()).unwrap()
         } else {
@@ -234,20 +242,47 @@ impl<'a> Lexer<'a> {
 
 #[cfg(test)]
 mod test {
-    use crate::lexer::{Lexer, token};
+    use crate::lexer::{token, Lexer};
     use ntest::timeout;
 
     #[test]
     #[timeout(100)]
-    fn test_peek() {
+    fn test_peek_char() {
         let lex: Lexer<'_> = Lexer::new("Alphabet");
 
-        assert_eq!(lex.peek(), 'A');
-        assert_eq!(lex.peek(), 'A');
-        assert_eq!(lex.peek(), 'A');
+        assert_eq!(lex.peek_char(), 'A');
+        assert_eq!(lex.peek_char(), 'A');
+        assert_eq!(lex.peek_char(), 'A');
         assert_eq!(lex.read_char(), 'A');
 
-        assert_eq!(lex.peek(), 'l');
+        assert_eq!(lex.peek_char(), 'l');
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_peek_token() {
+        let lex: Lexer<'_> = Lexer::new("print \"HELLO\";");
+
+        assert_eq!(lex.peek(), token::Token::Print);
+        assert_eq!(lex.peek(), token::Token::Print);
+        assert_eq!(lex.next_token(), token::Token::Print);
+        assert_eq!(lex.peek(), token::Token::String("\"HELLO\"".to_string()));
+        assert_eq!(
+            lex.next_token(),
+            token::Token::String("\"HELLO\"".to_string())
+        );
+        assert_eq!(lex.next_token(), token::Token::Semicolon);
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_peek_token_skips_whitespace_without_consuming() {
+        let lex: Lexer<'_> = Lexer::new("   <= 10");
+
+        assert_eq!(lex.peek(), token::Token::LessEqual);
+        assert_eq!(lex.peek(), token::Token::LessEqual);
+        assert_eq!(lex.next_token(), token::Token::LessEqual);
+        assert_eq!(lex.next_token(), token::Token::Integer(10));
     }
 
     #[test]

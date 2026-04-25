@@ -77,4 +77,16 @@ impl Token {
             _ => panic!("Not Identifier!"),
         }
     }
+
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "numeric literals are currently represented as f64 in the AST"
+    )]
+    pub fn try_number(&self) -> Option<i64> {
+        match self {
+            Token::Float(num) => Some(*num as i64),
+            Token::Integer(num) => Some(*num),
+            _ => None,
+        }
+    }
 }
