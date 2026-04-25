@@ -79,7 +79,7 @@ impl Token {
     }
 
     #[expect(
-        clippy::cast_precision_loss,
+        clippy::cast_possible_truncation,
         reason = "numeric literals are currently represented as f64 in the AST"
     )]
     pub fn try_number(&self) -> Option<i64> {

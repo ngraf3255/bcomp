@@ -242,7 +242,7 @@ impl<'a> Lexer<'a> {
 
 #[cfg(test)]
 mod test {
-    use crate::lexer::{token, Lexer};
+    use crate::lexer::{Lexer, token};
     use ntest::timeout;
 
     #[test]

@@ -74,15 +74,18 @@
 
 use crate::parser::expression::Expression;
 
+#[derive(Debug, PartialEq)]
 pub struct Program {
     pub lines: Vec<Line>,
 }
 
+#[derive(Debug, PartialEq)]
 pub struct Line {
     pub number: Option<i64>,
     pub statements: Vec<Statement>,
 }
 
+#[derive(Debug, PartialEq)]
 pub enum Statement {
     Let {
         name: String,
@@ -112,11 +115,13 @@ pub enum Statement {
     Expression(Expression),
 }
 
+#[derive(Debug, PartialEq)]
 pub enum Target {
     Line(i64),
     Expression(Expression),
 }
 
+#[derive(Debug, PartialEq)]
 pub enum PrintItem {
     Expression(Expression),
     String(String),
