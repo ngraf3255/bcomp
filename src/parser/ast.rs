@@ -61,10 +61,8 @@ impl ASTBinaryOperator {
 
     pub fn precedence(&self) -> u8 {
         match self.kind {
-            ASTBinaryOperatorKind::Plus => 1,
-            ASTBinaryOperatorKind::Minus => 1,
-            ASTBinaryOperatorKind::Divide => 2,
-            ASTBinaryOperatorKind::Mult => 2,
+            ASTBinaryOperatorKind::Plus | ASTBinaryOperatorKind::Minus => 1,
+            ASTBinaryOperatorKind::Divide | ASTBinaryOperatorKind::Mult => 2,
         }
     }
 }

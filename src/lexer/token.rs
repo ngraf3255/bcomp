@@ -60,6 +60,10 @@ pub enum Token {
 
 #[allow(dead_code)]
 impl Token {
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "numeric literals are currently represented as f64 in the AST"
+    )]
     pub fn get_number(&self) -> f64 {
         match self {
             Token::Float(num) => *num,
@@ -69,7 +73,7 @@ impl Token {
     }
     pub fn get_ident(&self) -> String {
         match self {
-            Token::Identifier(ident) => ident.to_string(),
+            Token::Identifier(ident) => ident.clone(),
             _ => panic!("Not Identifier!"),
         }
     }

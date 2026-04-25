@@ -86,6 +86,10 @@ impl Parser {
         kind.map(|kind: ASTBinaryOperatorKind| ASTBinaryOperator::new(kind, token.clone()))
     }
 
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "numeric literals are currently represented as f64 in the AST"
+    )]
     fn parse_primary_expression(&mut self) -> Option<ASTExpression> {
         let token: Token = self.current()?;
         // match basic expression types
@@ -98,9 +102,7 @@ impl Parser {
                 self.position += 1;
                 let expr: ASTExpression = self.parse_expression()?;
                 let token: Token = self.current()?;
-                if token != token::Token::RParen {
-                    panic!("Expected Right Parentheses");
-                }
+                assert_eq!(token, token::Token::RParen, "Expected Right Parentheses");
                 self.position += 1;
                 Some(ASTExpression::paren(expr))
             }
