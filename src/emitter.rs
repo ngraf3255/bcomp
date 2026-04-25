@@ -12,7 +12,7 @@ pub struct Emitter<'ctx> {
 }
 
 #[allow(unused_variables, dead_code)]
-impl<'ctx> Emitter<'ctx> {
+impl Emitter<'_> {
     pub fn new(module_name: &str) -> Self {
         unimplemented!()
     }

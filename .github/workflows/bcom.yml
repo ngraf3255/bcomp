@@ -1,5 +1,5 @@
 name: Build Test and deploy
-run-name: ${{ github.actor }} is building and testing the emulator! 🚀
+run-name: ${{ github.actor }} is building and testing the emulator!
 on: [push]
 env:
   CARGO_TERM_COLOR: always # I like the colors
@@ -7,13 +7,17 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     container:
-      image: ngraf3/rust1.88-llvm19:latest
+      image: rust:latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
         # Linter uses git history
         with:
           fetch-depth: 0
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+      - name: Install Rust components
+        run: rustup component add clippy rustfmt
       - name: Pass linter
         run: |
           cargo clippy -- -Dwarnings
@@ -25,12 +29,16 @@ jobs:
     needs: [lint]
     runs-on: ubuntu-latest
     container:
-      image: ngraf3/rust1.88-llvm19:latest
+      image: rust:latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+      - name: Install Rust components
+        run: rustup component add clippy rustfmt
       - name: Build source
         run: cargo build --all-targets
       - name: Test source
