@@ -56,6 +56,10 @@ impl<'a> Lexer<'a> {
 
     /// Read the next token
     ///
+    #[expect(
+        clippy::too_many_lines,
+        reason = "token dispatch is intentionally kept together while the lexer is small"
+    )]
     pub fn next_token(&self) -> token::Token {
         // Skip whitespace
         while self.peek().is_whitespace() {
@@ -72,6 +76,41 @@ impl<'a> Lexer<'a> {
             ';' => {
                 self.read_char();
                 token::Token::Semicolon
+            }
+            ',' => {
+                self.read_char();
+                token::Token::Comma
+            }
+            ':' => {
+                self.read_char();
+                token::Token::Colon
+            }
+            '=' => {
+                self.read_char();
+                token::Token::Equal
+            }
+            '<' => {
+                self.read_char();
+                match self.peek() {
+                    '=' => {
+                        self.read_char();
+                        token::Token::LessEqual
+                    }
+                    '>' => {
+                        self.read_char();
+                        token::Token::NotEqual
+                    }
+                    _ => token::Token::Less,
+                }
+            }
+            '>' => {
+                self.read_char();
+                if self.peek() == '=' {
+                    self.read_char();
+                    token::Token::GreaterEqual
+                } else {
+                    token::Token::Greater
+                }
             }
             '+' => {
                 self.read_char();
@@ -269,6 +308,34 @@ mod test {
 
     #[test]
     #[timeout(100)]
+    fn test_parse_separators() {
+        let lex: Lexer<'_> = Lexer::new("A,B:C;");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::Identifier("A".to_string()));
+        assert_eq!(tokens[1], token::Token::Comma);
+        assert_eq!(tokens[2], token::Token::Identifier("B".to_string()));
+        assert_eq!(tokens[3], token::Token::Colon);
+        assert_eq!(tokens[4], token::Token::Identifier("C".to_string()));
+        assert_eq!(tokens[5], token::Token::Semicolon);
+    }
+
+    #[test]
+    #[timeout(100)]
+    fn test_parse_comparison_operators() {
+        let lex: Lexer<'_> = Lexer::new("= < > <= >= <>");
+        let tokens: Vec<token::Token> = lex.parse_tokens();
+
+        assert_eq!(tokens[0], token::Token::Equal);
+        assert_eq!(tokens[1], token::Token::Less);
+        assert_eq!(tokens[2], token::Token::Greater);
+        assert_eq!(tokens[3], token::Token::LessEqual);
+        assert_eq!(tokens[4], token::Token::GreaterEqual);
+        assert_eq!(tokens[5], token::Token::NotEqual);
+    }
+
+    #[test]
+    #[timeout(100)]
     fn test_string_token() {
         let lex: Lexer<'_> = Lexer::new("\"ABCD\" \"Sheep\" \"LITERAL\"");
         let tokens: Vec<token::Token> = lex.parse_tokens();
@@ -371,5 +438,6 @@ mod test {
             tokens[1],
             token::Token::String("\"HELLO WORLD\"".to_string())
         );
+        assert_eq!(tokens[2], token::Token::Semicolon);
     }
 }
