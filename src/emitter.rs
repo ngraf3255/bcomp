@@ -109,8 +109,16 @@ impl Emitter {
     }
 
     fn emit_statement(builder: &mut FunctionBuilder, stmt: &Statement) {
-        if let Statement::Expression(expr) = stmt {
-            Self::emit_expression_inner(builder, expr);
+        match stmt {
+            // emits return logic if we hit something like this
+            Statement::End | Statement::Return => {
+                let zero = builder.ins().iconst(types::I32, 0);
+                builder.ins().return_(&[zero]);
+            }
+            Statement::Expression(expr) => {
+                Self::emit_expression_inner(builder, expr);
+            }
+            _ => todo!(),
         }
     }
 
