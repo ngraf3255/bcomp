@@ -1,3 +1,7 @@
+#![deny(clippy::all)]
+#![deny(clippy::pedantic)]
+#![deny(warnings)]
+
 mod emitter;
 mod lexer;
 mod parser;
