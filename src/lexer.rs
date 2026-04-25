@@ -359,7 +359,7 @@ mod test {
     #[test]
     #[timeout(100)]
     fn test_print() {
-        let file_path = "./input/print.bsc";
+        let file_path = "./tests/input/print.bsc";
 
         // Attempt to read the file contents into a String
         let contents = std::fs::read_to_string(file_path).unwrap();
