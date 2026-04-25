@@ -7,9 +7,11 @@ use crate::{
         Lexer,
         token::{self, Token},
     },
-    parser::ast::{ASTBinaryOperator, ASTBinaryOperatorKind, ASTExpression, ASTStatement},
+    parser::outdated_ast::{ASTBinaryOperator, ASTBinaryOperatorKind, ASTExpression, ASTStatement},
 };
-pub mod ast;
+mod ast;
+mod expression;
+mod outdated_ast;
 
 #[allow(dead_code)]
 pub struct Parser {

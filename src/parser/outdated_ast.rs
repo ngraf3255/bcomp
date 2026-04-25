@@ -235,7 +235,7 @@ impl ASTPrinter {
 mod test {
     use crate::{
         lexer::{Lexer, token},
-        parser::{Parser, ast::*},
+        parser::{Parser, outdated_ast::*},
     };
     use ntest::timeout;
 
