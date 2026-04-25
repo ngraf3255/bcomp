@@ -9,8 +9,8 @@ use crate::{
         expression::Expression,
     },
 };
-mod ast;
-mod expression;
+pub mod ast;
+pub mod expression;
 
 #[allow(dead_code)]
 pub struct Parser {
