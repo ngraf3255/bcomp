@@ -118,6 +118,32 @@ impl Expression {
     }
 }
 
+impl IdentifierExpression {
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+}
+
+impl BinaryExpression {
+    pub fn left(&self) -> &Expression {
+        &self.left
+    }
+
+    pub fn operator(&self) -> &BinaryOperator {
+        &self.operator
+    }
+
+    pub fn right(&self) -> &Expression {
+        &self.right
+    }
+}
+
+impl GroupingExpression {
+    pub fn expression(&self) -> &Expression {
+        &self.expression
+    }
+}
+
 impl BinaryOperator {
     /// Returns the binding precedence for this operator.
     pub fn precedence(&self) -> u8 {

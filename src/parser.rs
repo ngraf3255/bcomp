@@ -9,18 +9,18 @@ use crate::{
         expression::Expression,
     },
 };
-mod ast;
-mod expression;
+pub mod ast;
+pub mod expression;
 
 #[allow(dead_code)]
-pub struct Parser {
-    lexer: Lexer<'static>,
+pub struct Parser<'a> {
+    lexer: Lexer<'a>,
     position: usize,
 }
 
 #[allow(dead_code)]
-impl Parser {
-    pub fn from_input(input: &'static str) -> Self {
+impl<'a> Parser<'a> {
+    pub fn from_input(input: &'a str) -> Self {
         let lexer = Lexer::new(input);
         Self { lexer, position: 0 }
     }
