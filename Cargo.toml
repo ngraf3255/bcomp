@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 anyhow = "1.0.100"
+clap = { version = "4.6.1", features = ["derive"] }
 ntest = "0.9.3"
 cranelift = "0.131.0"
 cranelift-codegen = "0.131.0"
