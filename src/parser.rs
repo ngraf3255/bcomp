@@ -509,4 +509,48 @@ mod tests {
             }
         );
     }
+
+    #[test]
+    fn parse_program_from_complicated_expression_fixture() {
+        let mut parser =
+            Parser::from_input(include_str!("../tests/input/complicated_expression.bsc"));
+
+        assert_eq!(
+            parser.parse_program(),
+            Program {
+                lines: vec![Line {
+                    number: None,
+                    statements: vec![Statement::Expression(Expression::binary(
+                        Expression::grouping(Expression::binary(
+                            Expression::binary(
+                                Expression::grouping(Expression::binary(
+                                    Expression::integer(1),
+                                    BinaryOperator::Plus,
+                                    Expression::integer(2),
+                                )),
+                                BinaryOperator::Multiply,
+                                Expression::grouping(Expression::binary(
+                                    Expression::integer(3),
+                                    BinaryOperator::Plus,
+                                    Expression::integer(4),
+                                )),
+                            ),
+                            BinaryOperator::Minus,
+                            Expression::binary(
+                                Expression::integer(5),
+                                BinaryOperator::Divide,
+                                Expression::grouping(Expression::binary(
+                                    Expression::integer(6),
+                                    BinaryOperator::Minus,
+                                    Expression::integer(1),
+                                )),
+                            ),
+                        )),
+                        BinaryOperator::GreaterEqual,
+                        Expression::integer(20),
+                    ))]
+                }]
+            }
+        );
+    }
 }
