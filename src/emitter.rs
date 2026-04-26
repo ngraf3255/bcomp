@@ -316,7 +316,7 @@ impl Emitter {
                 .ins()
                 .iconst(types::I32, i64::from(u32::from(*value))),
             LiteralExpression::String(value) => {
-                self.emit_string_pointer(builder, value.trim_matches('"'))?
+                self.emit_string_pointer(builder, &format!("{value}\n"))?
             }
             LiteralExpression::Float(_) => {
                 panic!("only integer, char, and string literals are supported by the emitter")
