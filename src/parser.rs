@@ -35,11 +35,9 @@ impl<'a> Parser<'a> {
     }
 
     pub fn parse_line(&mut self) -> Line {
-        let line_num = self.lexer.peek().try_number();
-
         let statements = self.parse_statement_list();
         Line {
-            number: line_num,
+            number: None,
             statements,
         }
     }
@@ -91,13 +89,20 @@ impl<'a> Parser<'a> {
             self.lexer.peek(),
             Token::Colon | Token::Eof | Token::Semicolon
         ) {
-            let item = match self.lexer.next_token() {
-                Token::String(value) => PrintItem::String(value),
-                Token::Char(value) => PrintItem::Char(value),
-                Token::Integer(value) => PrintItem::Expression(Expression::integer(value)),
-                Token::Float(value) => PrintItem::Expression(Expression::float(value)),
-                Token::Identifier(value) => PrintItem::Expression(Expression::identifier(value)),
-                _ => break,
+            let item = match self.lexer.peek() {
+                Token::String(_) => match self.lexer.next_token() {
+                    Token::String(value) => PrintItem::String(value),
+                    _ => unreachable!(),
+                },
+                Token::Char(_) => match self.lexer.next_token() {
+                    Token::Char(value) => PrintItem::Char(value),
+                    _ => unreachable!(),
+                },
+                Token::Comma => {
+                    self.lexer.next_token();
+                    continue;
+                }
+                _ => PrintItem::Expression(self.parse_expression()),
             };
             items.push(item);
 
@@ -333,6 +338,20 @@ mod tests {
     }
 
     #[test]
+    fn parse_print_expression_statement_list() {
+        assert_eq!(
+            parse_statement_list("print 1 + 2;"),
+            vec![Statement::Print {
+                items: vec![PrintItem::Expression(Expression::binary(
+                    Expression::integer(1),
+                    BinaryOperator::Plus,
+                    Expression::integer(2),
+                ))]
+            }]
+        );
+    }
+
+    #[test]
     fn parse_print_identifier_statement_list() {
         assert_eq!(
             parse_statement_list("print answer;"),
@@ -499,7 +518,7 @@ mod tests {
             parser.parse_program(),
             Program {
                 lines: vec![Line {
-                    number: Some(1),
+                    number: None,
                     statements: vec![Statement::Expression(Expression::binary(
                         Expression::integer(1),
                         BinaryOperator::Plus,
